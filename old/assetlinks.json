@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.liansauw_cone.twa",
+        "sha256_cert_fingerprints": ["36:C3:B8:84:FE:B3:1B:67:67:E8:58:6D:AB:88:9C:64:CE:E1:AD:57:ED:ED:9B:65:AA:B1:94:5B:95:E9:49:78"]
+      }
+    }]

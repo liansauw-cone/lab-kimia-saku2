@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Kimia Saku</title>
+<meta name="claude:search" content="Aplikasi laboratorium kimia saku untuk bahan yang mudah didapat di pasaran. Pengguna mencampur bahan di gelas kimia beranimasi dengan peringatan bahaya, menyetarakan reaksi dan menghitung pereaksi pembatas, memperkirakan pH campuran, menghitung takaran sabun dan formula, serta mencatat uji coba di buku lab dengan skor dan perbandingan. Tampilan bersih seperti meja lab berwarna hijau toska.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b7a75">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f2,#0d1716);--card:light-dark(#ffffff,#15221f);--ink:light-dark(#0f1f1c,#e6f0ee);--mut:light-dark(#4d625e,#9db3ae);--line:light-dark(#d3dfdc,#263734);--teal:#0b7a75;--teal2:light-dark(#0b7a75,#3fc1b8);--ok:light-dark(#0b7a75,#3fc1b8);--warn:light-dark(#a86400,#f4b400);--warnbg:light-dark(#fff4d6,#3a2e0c);--bad:light-dark(#c4142b,#ff6b7a);--badbg:light-dark(#ffe3e6,#3d1419);--okbg:light-dark(#dff3f1,#123430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.pri{background:var(--teal);color:#fff;border-color:var(--teal)}.small{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 160px;width:auto}
+label{font-size:14px;font-weight:600;display:block}label span{display:block;font-weight:400;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:14px}
+header h1{font-size:clamp(24px,5vw,34px);font-weight:800}header p{margin:0;font-size:14px;opacity:.9}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut);min-height:56px}
+nav.tabs button svg{width:24px;height:24px}nav.tabs button[aria-selected=true]{color:var(--teal2)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}body{padding-bottom:0}}
+section.view{display:none;padding-block:18px}section.view.on{display:block}
+.h2{font-size:clamp(26px,5vw,36px)}
+</style>
+<header><div class="wrap">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4h10M17 4v11L7 33a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L23 15V4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 27h18l3 6a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#9ff0e9"/></svg>
+<div><h1>Lab Kimia Saku</h1><p>Coba di aplikasi, catat di buku lab, praktik di lapangan.</p></div>
+</div></header>
+
+<nav class="tabs" role="tablist">
+<button role="tab" data-v="campur" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/></svg>Campur</button>
+<button role="tab" data-v="hitung" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Hitung</button>
+<button role="tab" data-v="bahan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Bahan</button>
+<button role="tab" data-v="lab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 7h6M9 11h4"/></svg>Buku Lab</button>
+</nav>
+
+<style>
+.mixgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.mixgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.bench{position:relative;background:linear-gradient(light-dark(#dfeae8,#10201d),light-dark(#c9dad7,#0b1412));border-radius:20px;padding:12px 12px 0;display:flex;flex-direction:column;align-items:center;min-height:360px;overflow:hidden}
+.bench svg.bk{width:min(100%,300px);height:auto;display:block}
+.shelfline{height:14px;width:100%;background:light-dark(#8aa39e,#24403b);border-radius:6px 6px 0 0}
+.lvl{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.p0{background:var(--okbg);color:var(--ok)}.p1{background:var(--warnbg);color:var(--warn)}.p2{background:var(--badbg);color:var(--bad)}
+.mi{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mi:last-child{border-bottom:0}
+.mi>i{width:18px;height:24px;border-radius:3px 3px 7px 7px;border:2px solid var(--line);background:var(--c)}.mi .nm{font-weight:600;font-size:15px}
+.ctl{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 72px 44px 44px;gap:6px}.ctl button{padding:0;font-size:20px}.ctl button[data-a=out]{font-size:16px;color:var(--mut)}.ctl input{text-align:center}
+@media(min-width:600px){.mi{grid-template-columns:18px minmax(0,1fr) 300px}.ctl{grid-column:auto}}
+.drop{position:absolute;width:14px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;top:40px;left:50%;margin-left:-7px;animation:fall .6s ease-in forwards}
+@keyframes fall{to{transform:translateY(170px);opacity:.2}}
+.bub{animation:rise 2.2s linear infinite}@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
+.steam{animation:steam 3s ease-in-out infinite;opacity:0}@keyframes steam{0%{transform:translateY(10px);opacity:0}40%{opacity:.7}100%{transform:translateY(-40px);opacity:0}}
+.danger .glass{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{stroke:#ff3b55}}
+.liq{transition:height .6s ease,y .6s ease,fill .6s ease}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:4px 0 10px}.chips button{flex:none;min-height:38px;border-radius:999px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.chem{display:flex;align-items:center;gap:8px;text-align:start;padding:8px 10px;min-height:56px;font-weight:500;font-size:14px;line-height:1.25}
+.chem i{flex:none;width:22px;height:28px;border-radius:4px 4px 8px 8px;border:2px solid var(--line);background:var(--c)}
+.chem b{display:block;font-size:12px;color:var(--mut);font-weight:500;overflow-wrap:anywhere}
+.res{display:grid;gap:10px;margin-top:14px}
+.rc{border-radius:14px;padding:14px;border-inline-start:6px solid}.rc.l0{background:var(--okbg);border-color:var(--ok)}.rc.l1{background:var(--warnbg);border-color:var(--warn)}.rc.l2{background:var(--badbg);border-color:var(--bad)}
+.rc h3{font-size:18px;margin-bottom:4px}.rc p{margin:4px 0}
+.eq{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;background:light-dark(#ffffffaa,#00000040);border-radius:8px;padding:4px 8px;display:inline-block;margin:4px 0}
+</style>
+<section class="view on" id="v-campur"><div class="wrap mixgrid">
+<div>
+<div class="bench" id="bench">
+<div class="lvl"><span class="pill p0" id="lvlPill">Gelas kosong</span><span class="pill p1" id="tempPill" hidden>Panas</span><span class="pill p0" id="volPill" hidden></span></div>
+<svg class="bk" viewBox="0 0 200 250" aria-label="Gelas kimia">
+<defs><clipPath id="inside"><path d="M44 40 L44 212 Q44 224 56 224 L144 224 Q156 224 156 212 L156 40 Z"/></clipPath></defs>
+<g id="steamG"></g>
+<g clip-path="url(#inside)"><rect class="liq" id="liq" x="40" y="230" width="120" height="0" fill="#9fd8ff"/><rect class="liq" id="liq2" x="40" y="230" width="120" height="0" fill="#ffd66b" opacity=".85"/><g id="fxG"></g></g>
+<path class="glass" d="M34 30 L40 36 L40 212 Q40 228 56 228 L144 228 Q160 228 160 212 L160 36 L166 30" fill="none" stroke-width="4" stroke-linejoin="round" style="stroke:var(--mut)"/>
+<g stroke="var(--mut)" stroke-width="2" opacity=".6"><path d="M140 44h14M146 62h8M140 80h14M146 98h8M140 116h14M146 134h8M140 152h14M146 170h8M140 188h14M146 206h8"/></g>
+<g font-size="10" fill="var(--mut)"><text x="113" y="48">1000</text><text x="120" y="84">800</text><text x="120" y="120">600</text><text x="120" y="156">400</text><text x="120" y="192">200</text></g>
+</svg>
+<div class="shelfline" style="margin-top:12px"></div>
+</div>
+<div class="card" style="margin-top:10px;padding:12px"><h3 style="font-size:18px;margin-bottom:8px">Isi gelas</h3><div id="inMix"></div></div>
+<div class="row" style="margin-top:10px">
+<button id="btnClear">Kosongkan</button><button id="btnPh">Hitung pH campuran ini</button><button class="pri" id="btnPdfMix">PDF laporan</button>
+</div>
+<div class="row" style="margin-top:8px"><input id="mixName" placeholder="Nama campuran"><button class="pri" id="btnSaveMix">Simpan</button></div>
+<p class="small" id="mixMsg"></p>
+</div>
+<div>
+<h2 style="font-size:24px">Rak bahan</h2>
+<p class="small" style="margin:4px 0 0">Ketuk bahan untuk menuang ke gelas (maks. 4 jenis). Ketuk lagi untuk menambah, atau atur jumlahnya dengan − dan + di bawah gelas.</p>
+<div class="chips" id="cats"></div>
+<div class="chems" id="chems"></div>
+<div class="res" id="res"></div>
+<p class="small">Hasil di sini berasal dari aturan untuk bahan umum, bukan simulasi kimia sungguhan. Kalau tidak ada peringatan, belum tentu aman. Selalu baca label dan lembar keselamatan (MSDS), lalu uji dalam jumlah kecil di tempat berventilasi.</p>
+</div>
+</div></section>
+
+<style>
+.calc{display:none}.calc.on{display:block}
+.calcgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.calcgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.out{background:var(--teal);color:#fff;border-radius:16px;padding:18px;align-self:start}
+.out .big{font-family:Archivo,sans-serif;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+.out dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:12px 0 0}.out dd{margin:0;text-align:end;font-weight:600}
+.out p{margin:8px 0 0;font-size:14px;opacity:.95}.out button{background:#fff;color:var(--teal);border:0;margin-top:12px}.out .row button{margin-top:4px}
+#shareBar{position:fixed;left:12px;right:12px;bottom:92px;z-index:30;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center}#shareBar span{flex:1;font-size:14px;overflow-wrap:anywhere}#shareBar button{min-height:40px}
+.oil{display:grid;grid-template-columns:minmax(0,1fr) 100px 44px;gap:8px;margin-bottom:8px}.oil button{padding:0}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 80px 86px 44px;gap:8px;margin-bottom:8px;align-items:center}.frow output{text-align:end;font-weight:600;font-size:14px}.frow button{padding:0}
+.prow{display:grid;grid-template-columns:minmax(0,1.4fr) 90px 70px 80px 44px;gap:6px;margin-bottom:8px;align-items:center}.prow button{padding:0}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) 70px 74px 44px;margin-bottom:14px}.prow select.b{grid-column:1/-1}.prow.hd{margin-bottom:4px}.prow .hb{display:none}}
+.bar{height:10px;border-radius:6px;background:light-dark(#ffffff55,#00000040);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#fff}
+.gauge{height:18px;border-radius:9px;background:linear-gradient(90deg,#e23b3b,#f08a24,#f5d000,#7ccf4a,#26a69a,#2f7ed8,#5b3fd1);position:relative;margin:12px 0 4px}
+.gauge b{position:absolute;top:-5px;width:6px;height:28px;border-radius:3px;background:#fff;border:2px solid #0f1f1c;transform:translateX(-50%);transition:left .4s}
+.scale{display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}.tbl td.n,.tbl th.n{text-align:end}
+.out .tbl th,.out .tbl td{border-color:#ffffff40}
+.comp{display:grid;gap:6px;margin-top:10px}.comp div{display:grid;grid-template-columns:40px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}.comp i{display:block;height:10px;border-radius:5px;background:var(--teal2)}
+.err{color:var(--bad);font-weight:600}
+</style>
+<section class="view" id="v-hitung"><div class="wrap">
+<h2 class="h2">Hitung</h2>
+<p class="small" style="margin:4px 0 12px">Semua angka dihitung ulang setiap kali Anda mengetik.</p>
+<div class="chips" id="seg">
+<button data-c="reaksi" aria-pressed="true">Reaksi & mol</button>
+<button data-c="ph" aria-pressed="false">pH campuran</button>
+<button data-c="sabun" aria-pressed="false">Sabun (NaOH/KOH)</button>
+<button data-c="formula" aria-pressed="false">Formula persen</button>
+<button data-c="encer" aria-pressed="false">Pengenceran</button>
+</div>
+
+<div class="calc on" id="c-reaksi"><div class="calcgrid">
+<div class="card">
+<h3 style="font-size:20px">Setarakan reaksi</h3>
+<p class="small" style="margin:4px 0 10px">Tulis rumus kimia dipisah tanda + dan = (atau →). Hidrat pakai titik tengah atau *, contoh CuSO4*5H2O.</p>
+<label>Contoh reaksi<select id="eqPreset"></select></label>
+<label style="margin-top:8px">Persamaan<input id="eqIn" autocomplete="off" spellcheck="false"></label>
+<p id="eqErr" class="err"></p>
+<div id="eqMass"></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Massa molar satu rumus</summary>
+<input id="mmIn" value="NaHCO3" autocomplete="off" spellcheck="false" aria-label="Rumus kimia">
+<p id="mmOut" style="font-weight:600;margin:8px 0 0"></p><div class="comp" id="mmComp"></div>
+</details>
+</div>
+<div class="out" aria-live="polite">
+<div style="font-size:14px">Persamaan setara</div>
+<div class="big" id="eqOut" style="font-size:clamp(20px,4.5vw,28px)">–</div>
+<div id="eqRes"></div>
+<div class="row"><button id="saveEq">Simpan ke buku lab</button><button data-pdf="reaksi">Unduh PDF</button></div>
+</div>
+</div></div>
+
+<div class="calc" id="c-ph"><div class="calcgrid">
+<div class="card">
+<h3 style="font-size:20px">Bahan dalam larutan</h3>
+<p class="small" style="margin:4px 0 10px">Isi jumlah dan kadar bahan aktif sesuai label. Bahan tanpa sifat asam-basa (SLES, minyak, gliserin) tidak memengaruhi hitungan.</p>
+<div class="prow hd small" style="font-weight:600"><span class="hb">Bahan</span><span>Jumlah</span><span>Satuan</span><span>Kadar %</span><span></span></div>
+<div id="prows"></div>
+<button id="addP">+ Tambah bahan</button>
+<div class="fields"><label>Volume akhir larutan (ml)<span>Setelah ditambah air</span><input id="phV" type="number" inputmode="decimal" value="1000" min="1"></label></div>
+<h3 style="font-size:18px;margin-top:6px">Cari takaran untuk pH target</h3>
+<div class="fields">
+<label>pH target<input id="phT" type="number" inputmode="decimal" value="6" step="0.1"></label>
+<label>Bahan pengatur<select id="phAdj"></select></label>
+</div>
+<p id="phAdjOut" style="font-weight:600;margin:0"></p>
+</div>
+<div class="out" aria-live="polite">
+<div style="font-size:14px">Perkiraan pH</div>
+<div class="big" id="phOut">–</div>
+<div class="gauge"><b id="phMark" style="left:50%"></b></div>
+<div class="scale"><span>0 asam</span><span>7 netral</span><span>14 basa</span></div>
+<p id="phNote"></p>
+<p>Perkiraan untuk larutan encer yang ideal. Di larutan pekat atau sabun, pH nyata bisa berbeda 0,5 atau lebih, jadi tetap ukur dengan kertas atau pH meter.</p>
+<button data-pdf="ph">Unduh PDF</button>
+</div>
+</div></div>
+
+<div class="calc" id="c-sabun"><div class="calcgrid">
+<div class="card">
+<h3 style="font-size:20px">Minyak & lemak</h3>
+<p class="small" style="margin:4px 0 10px">Pilih minyak dan isi beratnya dalam gram.</p>
+<div id="oils"></div>
+<button id="addOil">+ Tambah minyak</button>
+<div class="fields">
+<label>Jenis alkali<span>NaOH = sabun padat, KOH = sabun cair</span><select id="alk"><option value="naoh">NaOH (soda api)</option><option value="koh">KOH (potas)</option></select></label>
+<label>Superfat (%)<span>Sisa minyak bebas, 3–8% umum</span><input id="sf" type="number" inputmode="decimal" value="5" min="0" max="20" step="0.5"></label>
+<label>Konsentrasi larutan (%)<span>Alkali ÷ (alkali + air)</span><input id="conc" type="number" inputmode="decimal" value="33" min="20" max="50" step="1"></label>
+<label>Kemurnian KOH (%)<span>KOH pasaran ±90%</span><input id="pur" type="number" inputmode="decimal" value="90" min="50" max="100" step="1"></label>
+</div>
+</div>
+<div class="out" aria-live="polite">
+<div style="font-size:14px">Alkali yang dibutuhkan</div>
+<div class="big" id="oAlk">–</div>
+<dl><dt>Air</dt><dd id="oAir">–</dd><dt>Total minyak</dt><dd id="oOil">–</dd><dt>Total adonan</dt><dd id="oTot">–</dd></dl>
+<p>Selalu tuang alkali ke air (bukan air ke alkali), pakai wadah stainless, kaca tahan panas atau plastik PP. Jangan pakai aluminium. Gunakan kacamata dan sarung tangan.</p>
+<div class="row"><button id="saveSabun">Simpan ke buku lab</button><button data-pdf="sabun">Unduh PDF</button></div>
+</div>
+</div></div>
+
+<div class="calc" id="c-formula"><div class="calcgrid">
+<div class="card">
+<div class="row" style="margin-bottom:10px">
+<label style="flex:1 1 160px">Contoh formula<select id="preset"></select></label>
+<label style="flex:1 1 120px">Ukuran batch (gram)<input id="batch" type="number" inputmode="decimal" value="1000" min="1"></label>
+</div>
+<div class="frow small" style="font-weight:600"><span>Bahan</span><span style="text-align:end">%</span><span style="text-align:end">gram</span><span></span></div>
+<div id="frows"></div>
+<div class="row"><button id="addF">+ Tambah bahan</button><button id="fillAir">Isi sisa dengan air</button></div>
+<p class="small">Contoh formula hanyalah titik awal untuk dicoba. Ukur pH hasil akhir (target 5,5–7 untuk kulit) dan uji di kulit lengan sebelum dipakai atau dijual.</p>
+</div>
+<div class="out" aria-live="polite">
+<div style="font-size:14px">Total persen</div>
+<div class="big" id="fTot">–</div>
+<div class="bar"><i id="fBar" style="width:0"></i></div>
+<p id="fNote"></p>
+<div class="row"><button id="saveF">Simpan ke buku lab</button><button data-pdf="formula">Unduh PDF</button></div>
+</div>
+</div></div>
+
+<div class="calc" id="c-encer"><div class="calcgrid">
+<div class="card">
+<p style="margin-top:0">Hitung berapa bahan pekat dan air yang dicampur untuk mendapat kadar tertentu (rumus C1·V1 = C2·V2).</p>
+<div class="fields">
+<label>Kadar bahan pekat (%)<input id="c1" type="number" inputmode="decimal" value="70"></label>
+<label>Kadar yang diinginkan (%)<input id="c2" type="number" inputmode="decimal" value="40"></label>
+<label>Volume akhir (ml)<input id="v2" type="number" inputmode="decimal" value="500"></label>
+</div>
+<p class="small">Contoh: alkohol 70% diencerkan jadi 40%. Untuk asam atau basa kuat, selalu tuang bahan pekat ke air sedikit demi sedikit.</p>
+</div>
+<div class="out" aria-live="polite">
+<div style="font-size:14px">Bahan pekat</div>
+<div class="big" id="eV1">–</div>
+<dl><dt>Air</dt><dd id="eAir">–</dd><dt>Total</dt><dd id="eTot">–</dd></dl>
+<p id="eNote"></p>
+<div class="row"><button id="saveE">Simpan ke buku lab</button><button data-pdf="encer">Unduh PDF</button></div>
+</div>
+</div></div>
+</div></section>
+
+<style>
+.blist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:12px}
+.bcard{display:flex;gap:12px}.bcard i{flex:none;width:34px;height:44px;border-radius:6px 6px 12px 12px;border:2px solid var(--line);background:var(--c)}
+.bcard h3{font-size:17px}.bcard p{margin:4px 0;font-size:14px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;background:var(--okbg);color:var(--ok);font-weight:600}.tag.w{background:var(--warnbg);color:var(--warn)}.tag.b{background:var(--badbg);color:var(--bad)}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:40px;font-weight:500}
+.checks input{width:18px;height:18px;min-height:0}
+</style>
+<section class="view" id="v-bahan"><div class="wrap">
+<h2 class="h2">Daftar bahan</h2>
+<p class="small" style="margin:4px 0 12px">Bahan umum dari toko kimia, apotek, supermarket dan toko bangunan, ditambah bahan Anda sendiri.</p>
+<div class="row"><input id="q" type="search" placeholder="Cari bahan, misalnya soda api, cuka, SLES…"><button class="pri" id="btnNewB">+ Bahan sendiri</button></div>
+<form class="card" id="bForm" hidden style="margin-top:12px">
+<h3 style="font-size:20px">Tambah bahan sendiri</h3>
+<div class="fields">
+<label>Nama<input id="bN" required></label>
+<label>Merk / nama lain<input id="bEx"></label>
+<label>Rumus kimia<span>Boleh kosong. Untuk hitung mol & pH</span><input id="bF" spellcheck="false"></label>
+<label>Kategori<select id="bCat"></select></label>
+<label>pH (kira-kira)<input id="bPh"></label>
+<label>Warna di gelas<input id="bC" type="color" value="#cfe8ff" style="padding:4px"></label>
+</div>
+<label>Sifat<span>Dipakai untuk peringatan bahaya di gelas campuran</span></label>
+<div class="checks" id="bTags"></div>
+<div class="fields"><label>Kegunaan<input id="bU"></label><label>Risiko<input id="bR"></label></div>
+<p id="bErr" class="err"></p>
+<div class="row"><button class="pri" type="submit">Simpan bahan</button><button type="button" id="bCancel">Batal</button></div>
+</form>
+<div class="blist" id="blist"></div>
+</div></section>
+
+<style>
+.lab-top{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
+.lab-top label{flex:1 1 150px}
+.entries{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.entry h3{font-size:18px}.entry .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.score{font-family:Archivo,sans-serif;font-size:28px;font-weight:800;color:var(--teal2);line-height:1}
+.ehead{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.mini{display:grid;grid-template-columns:90px minmax(0,1fr) 22px;gap:6px;align-items:center;font-size:13px;margin-top:3px}.mini i{display:block;height:8px;border-radius:4px;background:var(--teal2)}
+.entry pre,.qcard pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0;max-height:180px;overflow:auto}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.photos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.rate{display:flex;gap:4px}.rate button{width:44px;padding:0}.rate button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cmpbox{background:var(--card);border:2px solid var(--teal2);border-radius:16px;padding:16px;margin-bottom:12px}
+.trend{display:grid;gap:4px;margin-top:8px}.trend div{display:grid;grid-template-columns:70px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px}.trend i{display:block;height:14px;border-radius:5px;background:var(--teal2)}
+.best{background:var(--okbg);font-weight:700}
+.qlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.empty{text-align:center;padding:30px 16px;color:var(--mut)}
+</style>
+<section class="view" id="v-lab"><div class="wrap">
+<h2 class="h2">Buku Lab</h2>
+<p class="small" style="margin:4px 0 0">Catat setiap uji coba, beri nilai, lalu bandingkan versi untuk menemukan formula terbaik. Data tersimpan di perangkat ini, jadi cadangkan secara berkala.</p>
+<div class="lab-top">
+<label>Proyek<select id="fProj"></select></label>
+<label>Urutkan<select id="fSort"><option value="baru">Terbaru</option><option value="skor">Skor tertinggi</option></select></label>
+<button class="pri" id="btnNewU">+ Uji coba baru</button>
+</div>
+
+<form class="card" id="uForm" hidden style="margin-bottom:12px">
+<h3 style="font-size:20px" id="uFormTitle">Uji coba baru</h3>
+<div class="fields">
+<label>Proyek<span>Misalnya: Sabun cair sensitif</span><input id="uProj" list="projList" required><datalist id="projList"></datalist></label>
+<label>Judul percobaan<input id="uJudul" required placeholder="Misalnya: SLES dikurangi, CAPB dinaikkan"></label>
+<label>Versi<input id="uVer" placeholder="v1"></label>
+<label>Tanggal<input id="uTgl" type="date"></label>
+</div>
+<label>Formula / bahan<span><button type="button" id="uImport" style="min-height:36px;margin-top:4px">Ambil dari kalkulator formula</button></span><textarea id="uFormula" rows="5" placeholder="- SLES 10%&#10;- CAPB 6%&#10;- Air 79%"></textarea></label>
+<div class="fields">
+<label>pH terukur<input id="uPh" type="number" inputmode="decimal" step="0.1" min="0" max="14"></label>
+<label>Biaya batch (Rp)<input id="uBiaya" type="number" inputmode="numeric" min="0"></label>
+<label>Jumlah hasil (sachet/botol)<input id="uQty" type="number" inputmode="numeric" min="0"></label>
+</div>
+<div id="uRates"></div>
+<label style="margin-top:10px">Reaksi kulit (uji di lengan 24 jam)<select id="uKulit"><option value="none">Tidak ada reaksi</option><option value="ringan">Gatal ringan</option><option value="merah">Kemerahan</option><option value="iritasi">Iritasi / perih</option><option value="belum">Belum diuji</option></select></label>
+<label style="margin-top:10px">Catatan<textarea id="uCat" rows="3" placeholder="Pengamatan, masalah, ide berikutnya…"></textarea></label>
+<label style="margin-top:10px">Foto (maks. 3)<input id="uFoto" type="file" accept="image/*" multiple></label>
+<div class="photos" id="uFotos"></div>
+<p id="uErr" class="err"></p>
+<div class="row"><button class="pri" type="submit">Simpan uji coba</button><button type="button" id="uCancel">Batal</button></div>
+</form>
+
+<div id="cmp"></div>
+<div id="trend"></div>
+<div class="entries" id="entries"></div>
+
+<h3 style="font-size:22px;margin:24px 0 8px">Simpanan cepat</h3>
+<p class="small" style="margin:0 0 8px">Hasil yang disimpan dari gelas campuran dan kalkulator.</p>
+<div class="qlist" id="qlist"></div>
+
+<details class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Cadangan & pulihkan data</summary>
+<p class="small">Salin semua data (uji coba, simpanan cepat, bahan sendiri), lalu tempel ke WhatsApp, catatan, atau email untuk disimpan. Untuk memulihkan, tempel teks cadangan di kotak lalu tekan Pulihkan. Data yang sudah ada tidak akan terhapus.</p>
+<div class="row"><button id="bkCopy">Salin semua data</button></div>
+<textarea id="bkIn" rows="4" style="margin-top:8px" placeholder="Tempel teks cadangan di sini"></textarea>
+<div class="row" style="margin-top:8px"><button id="bkRestore">Pulihkan</button><span id="bkMsg" class="small"></span></div>
+</details>
+</div></section>
+
+<div id="shareBar" hidden role="status"><span></span><button class="s pri">Bagikan</button><button class="x">Tutup</button></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:d}):'–';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ================= Kimia dasar: massa atom, parser, penyetara ================= */
+const AW={H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.18,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Br:79.904,Sr:87.62,Mo:95.95,Ag:107.87,Sn:118.71,I:126.9,Ba:137.33,W:183.84,Pt:195.08,Au:196.97,Hg:200.59,Pb:207.2,Bi:208.98,Se:78.971,Cd:112.41,Sb:121.76,Li2:0};
+delete AW.Li2;
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+const norm=s=>String(s).replace(/[₀-₉]/g,c=>SUB.indexOf(c)).replace(/\s+/g,'').replace(/[.•]/g,'·');
+function parseFormula(s){
+ s=norm(s);if(!s)throw Error('Rumus kosong');
+ let open=0;for(const ch of s){if('(['.includes(ch))open++;if(')]'.includes(ch))open--;if(open<0)break}
+ if(open!==0)throw Error('Tanda kurung tidak seimbang di '+s);
+ const tot={};
+ for(let part of s.split(/[·*]/)){
+  if(!part)continue;let mult=1;const m=part.match(/^(\d+)(.+)$/);if(m){mult=+m[1];part=m[2]}
+  let i=0;const num=()=>{let t='';while(i<part.length&&/\d/.test(part[i]))t+=part[i++];return t?+t:1};
+  const grp=()=>{const o={};while(i<part.length){const ch=part[i];
+   if(ch==='('||ch==='['){i++;const g=grp();i++;const n=num();for(const k in g)o[k]=(o[k]||0)+g[k]*n}
+   else if(ch===')'||ch===']')return o;
+   else if(/[A-Z]/.test(ch)){let el=ch;i++;while(i<part.length&&/[a-z]/.test(part[i]))el+=part[i++];if(!(el in AW))throw Error('Unsur tidak dikenal: '+el);const n=num();o[el]=(o[el]||0)+n}
+   else throw Error('Karakter tidak dikenal: "'+ch+'"')}return o};
+  const g=grp();for(const k in g)tot[k]=(tot[k]||0)+g[k]*mult}
+ if(!Object.keys(tot).length)throw Error('Rumus tidak berisi unsur');
+ return tot}
+const molarMass=f=>{const c=parseFormula(f);return Object.entries(c).reduce((s,[e,n])=>s+AW[e]*n,0)};
+const pretty=f=>norm(f).replace(/(\d+)/g,(m,d,o,str)=>{const prev=str[o-1];return prev&&/[A-Za-z)\]]/.test(prev)?[...d].map(x=>SUB[x]).join(''):d});
+
+/* pecahan BigInt untuk penyetaraan */
+const bgcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+const F=(n,d=1n)=>{if(d<0n){n=-n;d=-d}const g=bgcd(n,d)||1n;return[n/g,d/g]};
+const fsub=(a,b)=>F(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),fmul=(a,b)=>F(a[0]*b[0],a[1]*b[1]),fdiv=(a,b)=>F(a[0]*b[1],a[1]*b[0]);
+function balance(L,Rr){
+ const sp=[...L,...Rr],comp=sp.map(parseFormula),els=[...new Set(comp.flatMap(c=>Object.keys(c)))];
+ for(const e of els){const l=L.some((_,j)=>comp[j][e]),r=Rr.some((_,j)=>comp[L.length+j][e]);if(l!==r)throw Error('Unsur '+e+' hanya ada di satu sisi')}
+ const M=els.map(e=>sp.map((_,j)=>F(BigInt((comp[j][e]||0)*(j<L.length?1:-1)))));
+ const n=sp.length,piv=[];let r=0;
+ for(let c=0;c<n&&r<M.length;c++){let p=M.findIndex((row,i)=>i>=r&&row[c][0]!==0n);if(p<0)continue;[M[r],M[p]]=[M[p],M[r]];
+  const pv=M[r][c];M[r]=M[r].map(x=>fdiv(x,pv));
+  for(let i=0;i<M.length;i++)if(i!==r&&M[i][c][0]!==0n){const f=M[i][c];M[i]=M[i].map((x,k)=>fsub(x,fmul(f,M[r][k])))}
+  piv.push(c);r++}
+ const free=[...Array(n).keys()].filter(c=>!piv.includes(c));
+ if(free.length===0)throw Error('Reaksi ini tidak bisa disetarakan. Cek lagi rumusnya.');
+ if(free.length>1)throw Error('Ada lebih dari satu cara menyetarakan. Pisahkan menjadi dua reaksi.');
+ const fc=free[0],x=Array(n).fill(null);x[fc]=F(1n);
+ piv.forEach((c,i)=>{x[c]=F(-M[i][fc][0],M[i][fc][1])});
+ let l=1n;for(const v of x)l=l*v[1]/bgcd(l,v[1]);
+ let co=x.map(v=>v[0]*(l/v[1]));const g=co.reduce((a,b)=>bgcd(a,b));co=co.map(v=>v/g);
+ if(co.every(v=>v<0n))co=co.map(v=>-v);
+ if(co.some(v=>v<=0n))throw Error('Reaksi ini tidak bisa disetarakan dengan zat yang ditulis.');
+ return co.map(Number)}
+
+/* ================= Database bahan ================= */
+const CATS=[['all','Semua'],['asam','Asam'],['basa','Basa & alkali'],['bersih','Pembersih'],['sabun','Sabun & kosmetik'],['dapur','Gula & garam'],['bangunan','Bangunan'],['minyak','Minyak'],['pelarut','Pelarut'],['lain','Lainnya'],['saya','Bahan saya']];
+const TAGS=[['asam','Asam'],['asamkuat','Asam kuat'],['basakuat','Basa kuat'],['karbonat','Karbonat (berbuih dgn asam)'],['klorin','Klorin / pemutih'],['oksidator','Oksidator'],['peroksida','Peroksida'],['amonia','Amonia'],['alkohol','Alkohol'],['pelarut','Pelarut organik'],['bakar','Mudah terbakar'],['racun','Beracun bila tertelan'],['minyak','Minyak / lemak'],['surfaktan','Surfaktan / sabun'],['atsiri','Minyak atsiri / pewangi'],['air','Air'],['garam','Garam'],['gula','Gula'],['semen','Semen'],['aluminium','Aluminium'],['kapurtohor','Kapur tohor'],['tawas','Tawas / garam aluminium']];
+/* ab: sifat asam-basa. cat = ekuivalen kation kuat (Na+,K+,Ca2+) per mol, an = ekuivalen anion kuat per mol, sys = sistem asam lemah {n mol per mol, pk[], z0 muatan bentuk paling terprotonasi} */
+const CO3={pk:[6.35,10.33],z0:0};
+const BASE=[
+{id:'air',n:'Air',ex:'Air galon, aquades',f:'H2O',cat:'lain',c:'#bfe3ff',ph:'7',t:['air'],u:'Pelarut utama hampir semua formula.',r:'Aman.'},
+{id:'cuka',n:'Cuka dapur 5%',ex:'Cuka masak',f:'CH3COOH',cat:'asam',c:'#f6f0d8',ph:'±2,5',t:['asam'],u:'Pembersih kerak ringan, penetral bau.',r:'Iritasi mata.',ab:{sys:[{n:1,pk:[4.76],z0:0}]},kd:5,un:'ml'},
+{id:'sitrat',n:'Asam sitrat',ex:'Sitrun, citric acid',f:'C6H8O7',cat:'asam',c:'#fff7c9',ph:'±2 (larutan)',t:['asam'],u:'Pengatur pH sabun cair, pembersih kerak, bath bomb.',r:'Iritasi mata dan kulit bila pekat.',ab:{sys:[{n:1,pk:[3.13,4.76,6.40],z0:0}]},kd:100,un:'g'},
+{id:'laktat',n:'Asam laktat 80%',ex:'Lactic acid',f:'C3H6O3',cat:'asam',c:'#fffbe8',ph:'±2',t:['asam'],u:'Pengatur pH yang lembut untuk kulit.',r:'Iritasi bila pekat.',ab:{sys:[{n:1,pk:[3.86],z0:0}]},kd:80,un:'g'},
+{id:'hcl',n:'Pembersih porselen',ex:'Pembersih kloset berbahan HCl',f:'HCl',cat:'bersih',c:'#9fd0ff',ph:'<1',t:['asam','asamkuat'],u:'Kerak keramik dan kloset.',r:'Korosif, uapnya menyesakkan. Pakai sarung tangan.',ab:{an:1},kd:10,un:'ml'},
+{id:'fosfat',n:'Asam fosfat',ex:'Cairan penghilang karat',f:'H3PO4',cat:'asam',c:'#e6f7ff',ph:'±1',t:['asam','asamkuat'],u:'Penghilang dan pengubah karat besi.',r:'Korosif. Pakai sarung tangan dan kacamata.',ab:{sys:[{n:1,pk:[2.15,7.20,12.35],z0:0}]},kd:30,un:'ml'},
+{id:'oksalat',n:'Asam oksalat',ex:'Pembersih karat & noda kayu',f:'C2H2O4',cat:'asam',c:'#f7f7f7',ph:'±1',t:['asam','racun'],u:'Noda karat, pemutih kayu.',r:'Beracun bila tertelan, merusak ginjal. Jauhkan dari anak-anak.',ab:{sys:[{n:1,pk:[1.25,4.27],z0:0}]},kd:100,un:'g'},
+{id:'sodakue',n:'Soda kue',ex:'Baking soda',f:'NaHCO3',cat:'basa',c:'#ffffff',ph:'±8,3',t:['karbonat'],u:'Penghilang bau, abrasif lembut, bath bomb.',r:'Aman.',ab:{cat:1,sys:[{n:1,...CO3}]},kd:100,un:'g'},
+{id:'sodaash',n:'Soda ash',ex:'Natrium karbonat',f:'Na2CO3',cat:'basa',c:'#f1f1f1',ph:'±11,5',t:['karbonat'],u:'Pelembut air, pembersih lemak, deterjen.',r:'Iritasi mata dan kulit.',ab:{cat:2,sys:[{n:1,...CO3}]},kd:100,un:'g'},
+{id:'naoh',n:'Soda api',ex:'Kaustik soda, NaOH flakes',f:'NaOH',cat:'basa',c:'#eeeeee',ph:'14',t:['basakuat'],u:'Sabun padat (saponifikasi), pembersih saluran.',r:'Sangat korosif. Luka bakar kimia, berbahaya bagi mata. Pakai kacamata dan sarung tangan.',ab:{cat:1},kd:99,un:'g'},
+{id:'koh',n:'KOH',ex:'Potas, kalium hidroksida',f:'KOH',cat:'basa',c:'#f3f3f3',ph:'14',t:['basakuat'],u:'Sabun cair (pasta sabun).',r:'Sangat korosif, sama seperti NaOH.',ab:{cat:1},kd:90,un:'g'},
+{id:'kapursirih',n:'Kapur sirih',ex:'Kalsium hidroksida',f:'Ca(OH)2',cat:'basa',c:'#fafafa',ph:'±12,4',t:['basakuat'],u:'Penetral asam tanah dan air, pengapuran.',r:'Iritasi kuat pada mata dan kulit.',ab:{cat:2,sat:1},kd:100,un:'g'},
+{id:'kapurtohor',n:'Kapur tohor',ex:'Kalsium oksida, gamping',f:'CaO',cat:'basa',c:'#ececec',ph:'±12,4',t:['basakuat','kapurtohor'],u:'Pengering, pengapuran, bahan bangunan.',r:'Sangat panas bila kena air, merusak mata.',ab:{cat:2,sat:1},kd:100,un:'g'},
+{id:'sitratna',n:'Natrium sitrat',ex:'Trisodium citrate',f:'Na3C6H5O7',cat:'sabun',c:'#fffdf0',ph:'±8',t:[],u:'Penyangga pH, pengikat mineral air sadah.',r:'Aman.',ab:{cat:3,sys:[{n:1,pk:[3.13,4.76,6.40],z0:0}]},kd:100,un:'g'},
+{id:'pemutih',n:'Pemutih pakaian',ex:'Natrium hipoklorit ±5%',f:'NaClO',cat:'bersih',c:'#eeffa8',ph:'±12',t:['klorin','oksidator'],u:'Pemutih, disinfektan.',r:'Jangan dicampur dengan asam, amonia, alkohol, atau peroksida.',ab:{cat:1,sys:[{n:1,pk:[7.53],z0:0}]},kd:5.25,un:'ml'},
+{id:'amonia',n:'Pembersih kaca beramonia',ex:'Cairan pembersih dengan NH₃',f:'NH3',cat:'bersih',c:'#a7e1ff',ph:'±11',t:['amonia'],u:'Pembersih kaca dan lemak.',r:'Uap menyengat. Jangan campur dengan pemutih.',ab:{sys:[{n:1,pk:[9.25],z0:1}]},kd:3,un:'ml'},
+{id:'h2o2',n:'Hidrogen peroksida 3%',ex:'Antiseptik di apotek',f:'H2O2',cat:'bersih',c:'#eafaff',ph:'±4,5',t:['peroksida','oksidator'],u:'Antiseptik, pemutih noda ringan.',r:'Oksidator. Jangan campur dengan pemutih, cuka, atau pelarut.',ab:{sys:[{n:1,pk:[11.62],z0:0}]},kd:3,un:'ml'},
+{id:'perkarbonat',n:'Pemutih oksigen',ex:'Natrium perkarbonat',f:'2Na2CO3·3H2O2',cat:'bersih',c:'#f5fbff',ph:'±10,5',t:['oksidator','peroksida','karbonat'],u:'Pemutih pakaian tanpa klorin, pembersih noda.',r:'Oksidator. Jangan dicampur dengan pemutih klorin atau cuka.',ab:{cat:4,sys:[{n:2,...CO3},{n:3,pk:[11.62],z0:0}]},kd:100,un:'g'},
+{id:'tawas',n:'Tawas',ex:'Kalium aluminium sulfat',f:'KAl(SO4)2·12H2O',cat:'lain',c:'#f4f4ff',ph:'±3,5',t:['tawas'],u:'Penjernih air, deodoran alami.',r:'Umumnya aman, jangan ditelan banyak.',ab:{cat:1,sys:[{n:1,pk:[4.97],z0:3},{n:2,pk:[1.99],z0:-1}]},kd:100,un:'g'},
+{id:'semen',n:'Semen Portland',ex:'Semen abu-abu (PCC/OPC)',f:'',cat:'bangunan',c:'#9aa0a3',ph:'12–13 (basah)',t:['semen'],ab:{cat:2,sat:1},mw:74.09,kd:25,un:'g',u:'Perekat beton, plester, dan adukan bata. Isinya kalsium silikat (Ca₃SiO₅, Ca₂SiO₄), kalsium aluminat, dan sedikit gipsum. Mengeras karena bereaksi dengan air (hidrasi), bukan karena mengering.',r:'Basa kuat saat basah (pH 12–13): bisa menyebabkan luka bakar kimia dan alergi kulit. Pakai sarung tangan dan sepatu bot, debunya jangan dihirup.'},
+{id:'semenputih',n:'Semen putih',ex:'Semen nat / white cement',f:'',cat:'bangunan',c:'#f2f2ee',ph:'12–13 (basah)',t:['semen'],ab:{cat:2,sat:1},mw:74.09,kd:25,un:'g',u:'Nat keramik, ornamen, dan plester dekoratif. Kandungan besinya sangat rendah sehingga berwarna putih.',r:'Sama seperti semen abu-abu.'},
+{id:'pasir',n:'Pasir',ex:'Pasir pasang / pasir beton',f:'SiO2',cat:'bangunan',c:'#d8c39a',ph:'±7',t:['pasir'],u:'Agregat halus untuk adukan dan beton. Kebanyakan berupa kuarsa (SiO₂).',r:'Aman. Pasir berlumpur atau asin melemahkan beton.'},
+{id:'ipa',n:'Alkohol 70%',ex:'Isopropil alkohol (IPA)',f:'C3H8O',cat:'pelarut',c:'#f1f8ff',ph:'±7',t:['alkohol','bakar'],u:'Pembersih, pelarut lem, disinfektan.',r:'Mudah terbakar.'},
+{id:'etanol',n:'Etanol 96%',ex:'Alkohol teknis atau farmasi',f:'C2H6O',cat:'pelarut',c:'#f4fbff',ph:'±7',t:['alkohol','bakar'],u:'Pelarut parfum dan pewangi.',r:'Sangat mudah terbakar.'},
+{id:'spiritus',n:'Spiritus',ex:'Alkohol bakar (mengandung metanol)',f:'C2H6O',cat:'pelarut',c:'#c9b3ff',ph:'±7',t:['alkohol','bakar','racun'],u:'Bahan bakar lampu dan kompor kecil, pembersih kaca.',r:'Beracun, metanol bisa menyebabkan kebutaan. Jangan dipakai di kulit atau produk mandi.'},
+{id:'aseton',n:'Aseton',ex:'Penghapus kutek',f:'C3H6O',cat:'pelarut',c:'#fdf2ff',ph:'±7',t:['pelarut','bakar'],u:'Pelarut cat kuku dan lem.',r:'Sangat mudah terbakar, merusak cat mobil dan plastik.'},
+{id:'jeruk',n:'Pelarut jeruk',ex:'d-limonene, citrus cleaner',f:'C10H16',cat:'pelarut',c:'#ffe08a',ph:'–',t:['pelarut','bakar','atsiri'],u:'Pelarut lem, aspal, dan getah.',r:'Mudah terbakar, bisa memicu alergi kulit.'},
+{id:'garam',n:'Garam dapur',ex:'Natrium klorida, garam beryodium',f:'NaCl',cat:'dapur',c:'#ffffff',ph:'7',t:['garam'],u:'Bumbu, pengawet makanan, pengental sabun cair berbahan SLES. Larut ±36 g per 100 ml air, hampir tidak berubah walau dipanaskan.',r:'Aman di kulit. Berlebihan dalam makanan menaikkan tekanan darah.'},
+{id:'garamkasar',n:'Garam kasar',ex:'Garam krosok / garam laut',f:'NaCl',cat:'dapur',c:'#eef0f0',ph:'±7',t:['garam'],u:'Garam mandi dan scrub, pengasinan ikan, pencair es. Mengandung sedikit magnesium dan kalsium.',r:'Aman. Kristal kasar bisa menggores kulit sensitif.'},
+{id:'gula',n:'Gula pasir',ex:'Sukrosa (gula tebu)',f:'C12H22O11',cat:'dapur',c:'#fffdf5',ph:'±7',t:['gula'],u:'Pemanis, pengawet selai, scrub bibir, penambah busa sabun (1–3%). Larut ±200 g per 100 ml air, makin panas makin banyak.',r:'Aman. Menarik semut bila tumpah.'},
+{id:'glukosa',n:'Glukosa',ex:'Dekstrosa, gula jagung',f:'C6H12O6',cat:'dapur',c:'#fffef8',ph:'±7',t:['gula'],u:'Pemanis kue dan minuman, makanan ragi saat fermentasi.',r:'Aman.'},
+{id:'gulamerah',n:'Gula merah',ex:'Gula aren / gula kelapa',f:'',cat:'dapur',c:'#a0602c',ph:'±6',t:['gula'],u:'Pemanis tradisional. Sebagian besar sukrosa, ditambah mineral dan senyawa karamel.',r:'Aman.'},
+{id:'epsom',n:'Garam inggris',ex:'Magnesium sulfat',f:'MgSO4·7H2O',cat:'lain',c:'#f7fbff',ph:'±7',t:['garam'],u:'Garam mandi, pupuk magnesium.',r:'Aman di kulit.'},
+{id:'urea',n:'Urea',ex:'Pupuk urea / urea kosmetik',f:'CH4N2O',cat:'sabun',c:'#ffffff',ph:'±7',t:[],u:'Pelembap kulit kering (2–10%), pupuk nitrogen.',r:'Aman di kadar kosmetik.'},
+{id:'gliserin',n:'Gliserin',ex:'Gliserol',f:'C3H8O3',cat:'sabun',c:'#f7fbff',ph:'±7',t:[],u:'Pelembap di sabun dan losion.',r:'Aman.'},
+{id:'sles',n:'SLES',ex:'Texapon, emal',f:'C16H33NaO6S',cat:'sabun',c:'#f3f7ea',ph:'±7',t:['surfaktan'],u:'Busa utama sabun cair, sampo, sabun cuci.',r:'Iritasi mata. Bisa membuat kulit kering pada kadar tinggi.'},
+{id:'capb',n:'CAPB',ex:'Cocamidopropyl betaine',f:'C19H38N2O3',cat:'sabun',c:'#fff3cf',ph:'±5–6',t:['surfaktan'],u:'Surfaktan lembut, mengurangi iritasi SLES.',r:'Umumnya aman.'},
+{id:'cmc',n:'CMC',ex:'Carboxymethyl cellulose',f:'',cat:'sabun',c:'#f8f8f8',ph:'±7',t:[],u:'Pengental sabun dan pembersih tanpa garam.',r:'Aman.'},
+{id:'edta',n:'EDTA dinatrium',ex:'Na2EDTA',f:'C10H14N2Na2O8',cat:'sabun',c:'#ffffff',ph:'±4,5',t:[],u:'Pengikat mineral air sadah, menstabilkan sabun.',r:'Aman di kadar 0,1–0,2%.'},
+{id:'benzoat',n:'Natrium benzoat',ex:'Pengawet',f:'C7H5NaO2',cat:'sabun',c:'#ffffff',ph:'±8',t:[],u:'Pengawet. Efektif di pH di bawah 5,5.',r:'Aman di kadar 0,5% atau kurang.',ab:{cat:1,sys:[{n:1,pk:[4.2],z0:0}]},kd:100,un:'g'},
+{id:'sorbat',n:'Kalium sorbat',ex:'Pengawet',f:'C6H7KO2',cat:'sabun',c:'#fffde8',ph:'±8',t:[],u:'Pengawet anti jamur. Efektif di pH di bawah 6.',r:'Aman di kadar 0,1–0,3%.',ab:{cat:1,sys:[{n:1,pk:[4.76],z0:0}]},kd:100,un:'g'},
+{id:'kelapa',n:'Minyak kelapa',ex:'Minyak kelapa / VCO',f:'C39H74O6',cat:'minyak',c:'#fff9e0',ph:'–',t:['minyak'],u:'Sabun berbusa banyak dan keras.',r:'Aman.',sap:.183},
+{id:'sawit',n:'Minyak sawit',ex:'Minyak goreng sawit',f:'C51H98O6',cat:'minyak',c:'#ffd66b',ph:'–',t:['minyak'],u:'Membuat sabun keras dan awet.',r:'Aman.',sap:.141},
+{id:'zaitun',n:'Minyak zaitun',ex:'Olive oil / pomace',f:'C57H104O6',cat:'minyak',c:'#d9e07a',ph:'–',t:['minyak'],u:'Sabun lembut dan melembapkan.',r:'Aman.',sap:.134},
+{id:'jarak',n:'Minyak jarak',ex:'Castor oil',f:'C57H104O9',cat:'minyak',c:'#fff2b0',ph:'–',t:['minyak'],u:'Menambah busa yang creamy.',r:'Aman.',sap:.128},
+{id:'pewangi',n:'Pewangi (fragrance oil)',ex:'Bibit parfum',f:'',cat:'sabun',c:'#ffd1e8',ph:'–',t:['atsiri'],u:'Pewangi sabun dan pembersih.',r:'Bisa memicu alergi. Pakai kadar kecil (0,1–1%).'},
+{id:'teatree',n:'Minyak tea tree',ex:'Minyak atsiri',f:'',cat:'sabun',c:'#e9f5c9',ph:'–',t:['atsiri'],u:'Antiseptik alami di sabun (0,5–1%).',r:'Bisa memicu alergi. Jangan dipakai murni di kulit.'},
+{id:'karbon',n:'Karbon aktif',ex:'Arang aktif',f:'C',cat:'lain',c:'#3a3a3a',ph:'–',t:[],u:'Penyerap bau dan warna, penyaring air.',r:'Debunya jangan dihirup.'},
+{id:'alu',n:'Wadah aluminium',ex:'Panci atau foil aluminium',f:'Al',cat:'lain',c:'#c9ced6',ph:'–',t:['aluminium'],u:'Peralatan dapur.',r:'Bereaksi dengan basa kuat dan asam kuat.'}
+];
+let MY=load('labkimia.bahan',[]);
+let C=[],byId={};
+function rebuild(){C=BASE.concat(MY.map(x=>({...x,cat:x.cat||'lain',custom:true})));byId=Object.fromEntries(C.map(x=>[x.id,x]))}
+rebuild();
+const mwOf=x=>{if(x.mw)return x.mw;if(!x.f)return NaN;try{return molarMass(x.f)}catch(e){return NaN}};
+const OILS=BASE.filter(x=>x.sap).concat([{id:'kedelai',n:'Minyak kedelai',sap:.135},{id:'matahari',n:'Minyak bunga matahari',sap:.134},{id:'inti',n:'Minyak inti sawit (PKO)',sap:.156},{id:'shea',n:'Shea butter',sap:.128},{id:'kakao',n:'Cocoa butter',sap:.137}]);
+const has=(x,t)=>(x.t||[]).includes(t);
+
+/* aturan campuran — dicek dua arah, pertama cocok dipakai */
+const R=[
+[a=>has(a,'semen'),b=>has(b,'aluminium'),{l:1,h:'Gas hidrogen, adukan mengembang',eq:'2Al + 3Ca(OH)₂ + 6H₂O → Ca₃Al₂O₆·6H₂O + 3H₂↑',d:'Aluminium bereaksi dengan kapur dari semen basah dan melepas gas hidrogen sehingga adukan mengembang berongga. Inilah prinsip pembuatan bata ringan (hebel/AAC). Di lapangan, alat aluminium yang terendam adukan bisa terkikis.',s:'Gas hidrogen mudah terbakar: jauhkan dari api dan pastikan ventilasi.',fx:['gas','heat']}],
+[a=>has(a,'semen'),b=>has(b,'gula'),{l:1,h:'Semen gagal mengeras',eq:'—',d:'Gula menghambat hidrasi semen. Sedikit saja (±0,05% dari berat semen) memperlambat pengerasan berjam-jam, dan lebih dari ±0,2% bisa membuat beton tidak pernah keras. Di pabrik, zat serupa dipakai dalam takaran sangat kecil sebagai retarder.',s:'Jaga adukan, air, dan alat dari gula, sirup, atau minuman manis.',fx:['thick']}],
+[a=>has(a,'semen'),b=>has(b,'garam'),{l:1,h:'Besi tulangan cepat berkarat',eq:'—',d:'Garam (klorida) mempercepat pengerasan awal, tetapi ion klorida merusak lapisan pelindung besi beton sehingga besi berkarat dan beton retak dari dalam.',s:'Jangan pakai air laut, air payau, atau pasir laut untuk beton bertulang.',fx:[]}],
+[a=>has(a,'semen'),b=>has(b,'asam'),{l:1,h:'Asam mengikis semen',eq:'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑',d:'Asam bereaksi dengan kapur di dalam semen dan beton sambil berbuih. Ini dipakai untuk membersihkan sisa semen di keramik, tetapi juga merusak nat dan permukaan beton.',s:'Encerkan, pakai sarung tangan, lalu bilas tuntas dengan air. Jangan dipakai di marmer.',fx:['gas','foam']}],
+[a=>has(a,'semen'),b=>has(b,'surfaktan'),{l:1,h:'Adukan lebih licin, beton lebih lemah',eq:'—',d:'Sabun membuat gelembung udara halus sehingga adukan lebih mudah diratakan. Tapi gelembung yang terlalu banyak menurunkan kekuatan beton.',s:'Untuk beton struktur, pakai bahan tambah (admixture) pabrikan dengan takaran sesuai petunjuk.',fx:['foam']}],
+[a=>has(a,'semen'),b=>has(b,'minyak'),{l:0,h:'Minyak menghalangi ikatan',eq:'—',d:'Minyak tidak bercampur dengan pasta semen. Lapisan tipis minyak dipakai di bekisting supaya beton mudah dilepas, tetapi permukaan berminyak membuat plester tidak menempel.',s:'Bersihkan permukaan dari minyak sebelum diplester.',fx:['layer']}],
+[a=>has(a,'semen'),b=>b.id==='kapursirih'||b.id==='kapurtohor',{l:0,h:'Mortar semen-kapur',eq:'—',d:'Kapur membuat adukan lebih lecak (plastis), lebih menahan air, dan tidak mudah retak rambut. Ini campuran klasik untuk plester dan pasangan bata.',s:'Pakai kapur yang sudah dipadamkan (kapur sirih/kapur padam).',fx:[]}],
+[a=>has(a,'semen'),b=>has(b,'pasir'),{l:0,h:'Adukan kering',eq:'—',d:'Semen dan pasir belum bereaksi tanpa air. Perbandingan 1:4 sampai 1:6 umum untuk pasangan bata dan plester.',s:'Tambahkan air secukupnya. Air berlebih membuat adukan lemah.',fx:[]}],
+[a=>has(a,'semen'),b=>has(b,'air'),{l:1,h:'Hidrasi: semen mengeras',eq:'2Ca₃SiO₅ + 6H₂O → Ca₃Si₂O₇·3H₂O + 3Ca(OH)₂',d:'Mineral semen bereaksi dengan air membentuk gel kalsium silikat hidrat (C-S-H) yang mengikat semuanya, ditambah kapur (Ca(OH)₂) yang membuat adukan sangat basa (pH 12–13). Reaksinya mengeluarkan panas, mulai mengeras dalam beberapa jam, dan terus menguat sampai 28 hari.',s:'Rawat beton tetap lembap 7 hari pertama. Pakai sarung tangan karena semen basah bisa membakar kulit.',fx:['heat','thick']}],
+[a=>has(a,'klorin'),b=>has(b,'amonia'),{l:2,h:'Gas kloramin beracun',eq:'NaOCl + NH₃ → NH₂Cl + NaOH',d:'Membentuk uap kloramin yang merusak saluran napas, bahkan di ruangan terbuka sekalipun.',s:'Jangan pernah dicampur. Jangan pakai keduanya berurutan tanpa membilas.',fx:['smoke']}],
+[a=>has(a,'klorin'),b=>has(b,'asam')||has(b,'tawas'),{l:2,h:'Gas klorin',eq:'NaOCl + 2H⁺ + Cl⁻ → Cl₂↑ + Na⁺ + H₂O',d:'Asam membuat pemutih melepas gas klorin berwarna kuning kehijauan yang sangat beracun.',s:'Jangan dicampur. Kalau tidak sengaja tercampur, segera keluar ruangan dan buka ventilasi.',fx:['gas','smoke']}],
+[a=>has(a,'klorin'),b=>has(b,'alkohol')||(has(b,'pelarut')&&!has(b,'atsiri')),{l:2,h:'Senyawa terklorinasi beracun',eq:'NaOCl + alkohol/aseton → kloroform + …',d:'Bisa membentuk kloroform dan senyawa beracun lain, disertai panas.',s:'Jangan dicampur.',fx:['heat','smoke']}],
+[a=>has(a,'klorin'),b=>has(b,'peroksida'),{l:2,h:'Reaksi hebat',eq:'NaOCl + H₂O₂ → NaCl + H₂O + O₂↑',d:'Melepas oksigen dengan cepat dan panas, bisa memercik.',s:'Jangan dicampur.',fx:['gas','heat']}],
+[a=>has(a,'peroksida'),b=>b.id==='cuka',{l:2,h:'Asam perasetat korosif',eq:'H₂O₂ + CH₃COOH ⇌ CH₃COOOH + H₂O',d:'Menghasilkan asam perasetat yang merusak kulit, mata, dan paru-paru.',s:'Pakai bergantian dan dibilas, jangan dicampur dalam satu wadah.',fx:['smoke']}],
+[a=>has(a,'peroksida'),b=>has(b,'pelarut')||has(b,'alkohol'),{l:2,h:'Jangan dicampur',eq:'—',d:'Oksidator dengan pelarut organik bisa bereaksi tak terduga dan membentuk senyawa tidak stabil.',s:'Simpan terpisah.',fx:[]}],
+[a=>has(a,'basakuat'),b=>has(b,'aluminium'),{l:2,h:'Gas hidrogen mudah terbakar',eq:'2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂↑',d:'Basa kuat mengikis aluminium, menghasilkan panas dan gas hidrogen. Wadahnya bisa bocor.',s:'Pakai wadah stainless, kaca tahan panas, atau plastik PP.',fx:['gas','heat']}],
+[a=>has(a,'asamkuat'),b=>has(b,'aluminium'),{l:2,h:'Gas hidrogen',eq:'2Al + 6HCl → 2AlCl₃ + 3H₂↑',d:'Asam kuat melarutkan aluminium dan melepas hidrogen.',s:'Jangan simpan di wadah logam.',fx:['gas','heat']}],
+[a=>has(a,'basakuat'),b=>has(b,'asamkuat'),{l:2,h:'Netralisasi sangat panas',eq:'NaOH + HCl → NaCl + H₂O + panas',d:'Panasnya bisa membuat cairan mendidih dan memercik.',s:'Jangan dicampur langsung.',fx:['heat','steam']}],
+[a=>has(a,'basakuat'),b=>has(b,'asam'),{l:1,h:'Netralisasi (panas)',eq:'NaOH + asam → garam + H₂O + panas',d:'Basa kuat dan asam saling menetralkan sambil melepas panas.',s:'Kalau perlu, tambahkan sedikit demi sedikit dan aduk pelan.',fx:['heat']}],
+[a=>has(a,'asamkuat'),b=>has(b,'amonia'),{l:1,h:'Asap putih garam amonium',eq:'HCl + NH₃ → NH₄Cl',d:'Muncul kabut putih yang mengiritasi.',s:'Hindari. Buka ventilasi.',fx:['smoke']}],
+[a=>has(a,'asamkuat'),b=>has(b,'karbonat'),{l:1,h:'Busa CO₂ kuat',eq:'2HCl + Na₂CO₃ → 2NaCl + H₂O + CO₂↑',d:'Busa bisa meluap dan memercikkan asam.',s:'Pakai wadah besar dan tambahkan sedikit-sedikit.',fx:['gas','foam']}],
+[a=>has(a,'asam'),b=>has(b,'karbonat'),{l:0,h:'Berbuih (gas CO₂)',eq:'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑',d:'Reaksi asam-karbonat klasik. Dipakai untuk bath bomb dan pembersih saluran ringan. Setelah berbuih, larutannya kehilangan daya bersih.',s:'Aman. Hindari wadah tertutup karena tekanan gas.',fx:['gas','foam']}],
+[a=>has(a,'tawas'),b=>has(b,'karbonat')||has(b,'basakuat'),{l:0,h:'Gumpalan mengendap (penjernihan)',eq:'2KAl(SO₄)₂ + 6NaHCO₃ → 2Al(OH)₃↓ + K₂SO₄ + 3Na₂SO₄ + 6CO₂↑',d:'Terbentuk gumpalan aluminium hidroksida yang menangkap kotoran lalu mengendap. Ini prinsip penjernihan air sumur.',s:'Aman. Endapkan, lalu ambil air jernih di bagian atas.',fx:['floc','gas']}],
+[a=>has(a,'kapurtohor'),b=>has(b,'air'),{l:1,h:'Sangat panas, bisa mendidih',eq:'CaO + H₂O → Ca(OH)₂ + panas',d:'Kapur tohor menyerap air sambil mengeluarkan panas besar dan bisa memercik.',s:'Tambahkan kapur ke air sedikit-sedikit dan pakai kacamata.',fx:['heat','steam']}],
+[a=>has(a,'peroksida')&&has(a,'karbonat'),b=>has(b,'air'),{l:0,h:'Melepas oksigen aktif',eq:'2Na₂CO₃·3H₂O₂ → 2Na₂CO₃ + 3H₂O₂',d:'Pemutih oksigen terurai menjadi soda dan hidrogen peroksida, lalu pelan-pelan melepas gelembung oksigen.',s:'Pakai air hangat. Jangan simpan di botol tertutup rapat.',fx:['gas']}],
+[a=>has(a,'basakuat'),b=>has(b,'minyak'),{l:1,h:'Saponifikasi, jadi sabun',eq:'Trigliserida + 3NaOH → 3 sabun (garam asam lemak) + gliserol',d:'Basa kuat memecah minyak menjadi sabun dan gliserin. Takarannya harus tepat. Pakai menu Hitung, lalu Sabun.',s:'Larutkan alkali di air terlebih dulu, tunggu agak dingin, lalu campur ke minyak.',fx:['soap','heat']}],
+[a=>has(a,'basakuat'),b=>has(b,'air'),{l:1,h:'Melarut sangat panas',eq:'NaOH(s) → Na⁺ + OH⁻ + panas',d:'Suhu bisa naik hingga 80–90 °C dan mengeluarkan uap kaustik.',s:'Tuang soda ke air, bukan sebaliknya. Lakukan di tempat berventilasi.',fx:['heat','steam']}],
+[a=>has(a,'basakuat'),b=>has(b,'alkohol'),{l:1,h:'Larut dan panas, mudah terbakar',eq:'—',d:'Basa kuat larut di alkohol sambil memanas, dan uap alkoholnya mudah terbakar.',s:'Jauhkan dari api.',fx:['heat']}],
+[a=>has(a,'surfaktan'),b=>has(b,'klorin'),{l:1,h:'Tidak dianjurkan',eq:'—',d:'Pemutih bisa merusak pewangi, pewarna, dan sebagian surfaktan, sehingga hasilnya tidak stabil.',s:'Pakai produk terpisah.',fx:[]}],
+[a=>has(a,'surfaktan'),b=>has(b,'garam'),{l:0,h:'Mengental',eq:'—',d:'Garam membuat larutan SLES mengental. Kalau garamnya terlalu banyak, larutan justru encer lagi.',s:'Tambahkan garam 0,5% demi 0,5% sambil diaduk.',fx:['thick']}],
+[a=>has(a,'surfaktan'),b=>has(b,'asam'),{l:0,h:'pH turun',eq:'—',d:'Asam lemah dipakai untuk menurunkan pH sabun cair ke 5,5–7.',s:'Tambahkan sedikit-sedikit dan ukur dengan kertas pH. Atau pakai Hitung, lalu pH campuran.',fx:[]}],
+[a=>has(a,'minyak'),b=>has(b,'surfaktan'),{l:0,h:'Emulsi',eq:'—',d:'Surfaktan membungkus tetesan minyak sehingga bisa bercampur dengan air.',s:'Aman.',fx:['foam']}],
+[a=>has(a,'gula'),b=>has(b,'basakuat'),{l:1,h:'Gula rusak dan menguning',eq:'—',d:'Basa kuat memecah gula sehingga warnanya menguning sampai coklat dan sedikit memanas. Di sabun, gula sebaiknya dilarutkan di air dulu sebelum soda api dimasukkan.',s:'Tambahkan gula ke air, larutkan, baru masukkan alkali pelan-pelan.',fx:['heat']}],
+[a=>has(a,'gula'),b=>has(b,'karbonat'),{l:0,h:'Karamel berongga (bila dipanaskan)',eq:'2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑',d:'Gula yang meleleh dicampur sedikit soda kue akan mengembang karena gas CO₂, seperti permen dalgona atau sarang lebah. Tanpa dipanaskan, keduanya hanya tercampur.',s:'Gula leleh sangat panas (di atas 150 °C). Awas luka bakar.',fx:['gas','foam']}],
+[a=>has(a,'gula'),b=>has(b,'asam'),{l:0,h:'Inversi gula (dengan panas)',eq:'C₁₂H₂₂O₁₁ + H₂O → C₆H₁₂O₆ (glukosa) + C₆H₁₂O₆ (fruktosa)',d:'Asam dan panas memecah sukrosa menjadi glukosa dan fruktosa. Hasilnya sirup yang lebih manis dan tidak mudah mengkristal. Prinsip ini dipakai pada sirup invert dan selai.',s:'Aman.',fx:[]}],
+[a=>has(a,'gula'),b=>has(b,'surfaktan'),{l:0,h:'Busa lebih melimpah',eq:'—',d:'Sedikit gula (1–3%) membuat gelembung sabun lebih kecil, rapat, dan tahan lama.',s:'Larutkan gula di air terlebih dulu. Terlalu banyak membuat sabun lengket.',fx:['foam']}],
+[a=>has(a,'gula'),b=>has(b,'garam'),{l:0,h:'Larut bersama, tidak bereaksi',eq:'—',d:'Gula dan garam sama-sama larut di air tanpa saling bereaksi. Garam terurai menjadi ion Na⁺ dan Cl⁻, sedangkan gula larut sebagai molekul utuh, sehingga larutan garam menghantarkan listrik dan larutan gula tidak.',s:'Aman.',fx:[]}],
+[a=>has(a,'gula'),b=>has(b,'air'),{l:0,h:'Larut (bukan reaksi kimia)',eq:'C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)',d:'Gula larut sangat banyak, sekitar 200 g per 100 ml air pada suhu ruang, dan lebih banyak lagi di air panas. Molekulnya tetap utuh, hanya tersebar di antara molekul air.',s:'Aman.',fx:[]}],
+[a=>has(a,'garam'),b=>has(b,'air'),{l:0,h:'Larut menjadi ion',eq:'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',d:'Garam terurai menjadi ion natrium dan klorida. Daya larutnya sekitar 36 g per 100 ml dan hampir tidak naik walau dipanaskan. Larutannya menghantarkan listrik dan membeku di bawah 0 °C.',s:'Aman.',fx:[]}],
+[a=>has(a,'minyak')||has(a,'atsiri'),b=>has(b,'air'),{l:0,h:'Tidak bercampur',eq:'—',d:'Minyak lebih ringan dan mengapung di atas air.',s:'Butuh surfaktan atau pengemulsi.',fx:['layer']}],
+[a=>has(a,'atsiri'),b=>has(b,'alkohol')&&!has(b,'racun'),{l:0,h:'Larut, jadi parfum',eq:'—',d:'Pewangi larut di alkohol. Ini dasar parfum dan spray ruangan.',s:'Mudah terbakar.',fx:[]}]
+];
+const rule=(a,b)=>{for(const[p,q,r]of R){if(p(a)&&q(b))return r;if(p(b)&&q(a))return r}return null};
+
+/* ================= pH ================= */
+function phSolve(items,Vml){
+ const V=Vml/1000;let cat=0,an=0;const sys=[];
+ for(const it of items){const x=byId[it.id];if(!x||!x.ab)continue;const mw=mwOf(x);if(!(mw>0))continue;
+  const mol=(+it.q||0)*((+it.k||0)/100)/mw;if(!(mol>0))continue;
+  cat+=mol*(x.ab.cat||0);an+=mol*(x.ab.an||0);for(const s of x.ab.sys||[])sys.push({C:mol*s.n/V,Ka:s.pk.map(p=>10**-p),z0:s.z0})}
+ cat/=V;an/=V;
+ const f=pH=>{const h=10**-pH;let q=h-1e-14/h+cat-an;
+  for(const s of sys){const N=s.Ka.length;let terms=[],t=h**N;terms.push(t);let prod=1;for(let j=1;j<=N;j++){prod*=s.Ka[j-1];terms.push(prod*h**(N-j))}
+   const den=terms.reduce((a,b)=>a+b,0);let z=0;terms.forEach((tj,j)=>z+=tj/den*(s.z0-j));q+=s.C*z}
+  return q};
+ let lo=-1,hi=15;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}
+ let ph=(lo+hi)/2;
+ /* kapur/semen hanya larut ±1,7 g/L: larutan jenuh Ca(OH)2 ber-pH ±12,6 */
+ const xs=items.map(it=>byId[it.id]).filter(x=>x&&x.ab&&(+1));
+ if(ph>12.6&&xs.some(x=>x.ab.sat)&&!xs.some(x=>x.ab.cat&&!x.ab.sat&&!(x.ab.sys||[]).length))ph=12.6;
+ return ph}
+
+/* ================= Tab: Campur ================= */
+let mix=[],cat='all';
+const ML_PER_PX=1/0.18,CAP=1000;
+const unitOf=x=>x.un||(['air','pelarut','minyak'].includes(x.cat)||has(x,'atsiri')||has(x,'surfaktan')||has(x,'air')?'ml':'g');
+const defQ=x=>unitOf(x)==='ml'?(has(x,'air')?200:50):10;
+const stepOf=q=>q<10?1:q<50?5:q<200?10:50;
+$('#cats').innerHTML=CATS.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
+function drawShelf(){
+ const list=C.filter(x=>cat==='all'||(cat==='saya'?x.custom:x.cat===cat));
+ $('#chems').innerHTML=list.map(x=>`<button class="chem" data-id="${esc(x.id)}" style="--c:${esc(x.c)}"><i></i><span>${esc(x.n)}<b>${esc(x.f?pretty(x.f):x.ex)}</b></span></button>`).join('')||'<p class="small">Belum ada bahan. Tambahkan di tab Bahan.</p>'}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.k;for(const x of $('#cats').children)x.setAttribute('aria-pressed',x===b);drawShelf()});
+$('#chems').addEventListener('click',e=>{const b=e.target.closest('.chem');if(!b)return;const id=b.dataset.id,x=byId[id];
+ const m=mix.find(m=>m.id===id);
+ if(m){m.q+=stepOf(m.q);pour(x.c);msg('');drawMix();return}
+ if(mix.length>=4){msg('Gelas penuh (maks. 4 jenis bahan). Keluarkan salah satu dulu.');return}
+ mix.push({id,q:defQ(x),u:unitOf(x)});pour(x.c);msg('');drawMix()});
+$('#inMix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.mi'),m=mix.find(x=>x.id===r.dataset.id);if(!m)return;
+ if(b.dataset.a==='out')mix=mix.filter(x=>x!==m);
+ else if(b.dataset.a==='plus'){m.q=+(m.q+stepOf(m.q)).toFixed(2);pour(byId[m.id].c)}
+ else if(b.dataset.a==='min'){const s=stepOf(m.q-0.001);m.q=Math.max(0,+(m.q-s).toFixed(2));if(m.q===0)mix=mix.filter(x=>x!==m)}
+ drawMix()});
+$('#inMix').addEventListener('change',e=>{const r=e.target.closest('.mi');if(!r)return;const m=mix.find(x=>x.id===r.dataset.id);if(!m)return;
+ if(e.target.dataset.a==='q'){const v=+e.target.value;if(v>0)m.q=v;else mix=mix.filter(x=>x!==m)}
+ if(e.target.dataset.a==='u')m.u=e.target.value;drawMix()});
+$('#btnClear').addEventListener('click',()=>{mix=[];drawMix()});
+const msg=t=>$('#mixMsg').textContent=t;
+function pour(c){const d=document.createElement('div');d.className='drop';d.style.background=c;d.style.border='1px solid #0002';$('#bench').appendChild(d);setTimeout(()=>d.remove(),650)}
+function blend(cs,ws){const ok=cs.map((c,i)=>[c,ws?ws[i]:1]).filter(([c,w])=>/^#[0-9a-f]{6}$/i.test(c)&&w>0);if(!ok.length)return'#bfe3ff';let r=0,g=0,b=0,n=0;for(const[c,w]of ok){r+=parseInt(c.slice(1,3),16)*w;g+=parseInt(c.slice(3,5),16)*w;b+=parseInt(c.slice(5,7),16)*w;n+=w}const h=v=>Math.round(v/n).toString(16).padStart(2,'0');return'#'+h(r)+h(g)+h(b)}
+const volOf=m=>m.u==='ml'?m.q:m.q*0.6; /* padatan menambah volume lebih sedikit */
+function analyse(){const it=mix.map(m=>byId[m.id]).filter(Boolean),out=[];for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const r=rule(it[i],it[j]);if(r)out.push({a:it[i],b:it[j],r})}return out}
+function mixPh(){const ab=mix.filter(m=>byId[m.id].ab);if(!ab.length)return null;const V=mix.reduce((s,m)=>s+volOf(m),0);const wet=mix.some(m=>m.u==='ml');if(!wet||V<=0)return null;
+ return Math.max(0,Math.min(14,phSolve(ab.map(m=>({id:m.id,q:m.q,u:m.u,k:byId[m.id].kd??100})),Math.max(V,1))))}
+let drawing=false;
+function drawMix(){if(drawing)return;drawing=true;try{drawMixInner()}finally{drawing=false}}
+function drawMixInner(){
+ mix=mix.filter(m=>byId[m.id]);const items=mix.map(m=>byId[m.id]);
+ $('#inMix').innerHTML=mix.length?mix.map(m=>{const x=byId[m.id];return`<div class="mi" data-id="${esc(m.id)}" style="--c:${esc(x.c)}"><i></i><span class="nm">${esc(x.n)}</span><div class="ctl"><button data-a="min" aria-label="Kurangi ${esc(x.n)}">−</button><input data-a="q" type="number" inputmode="decimal" min="0" step="any" value="${m.q}" aria-label="Jumlah ${esc(x.n)}"><select data-a="u" aria-label="Satuan"><option${m.u==='g'?' selected':''}>g</option><option${m.u==='ml'?' selected':''}>ml</option></select><button data-a="plus" aria-label="Tambah ${esc(x.n)}">+</button><button data-a="out" aria-label="Keluarkan ${esc(x.n)}">✕</button></div></div>`}).join(''):'<p class="small" style="text-align:center;margin:0">Gelas kosong. Ketuk bahan di rak untuk menuang.</p>';
+ const res=analyse(),lv=res.reduce((m,x)=>Math.max(m,x.r.l),0),fx=new Set(res.flatMap(x=>x.r.fx));
+ const oily=x=>has(x,'minyak')||has(x,'atsiri'),layer=fx.has('layer');
+ const vols=mix.map(volOf),V=vols.reduce((a,b)=>a+b,0),over=V>CAP;
+ const H=items.length?Math.max(6,Math.min(184,V/ML_PER_PX)):0;
+ const oilV=mix.reduce((s,m,i)=>s+(oily(items[i])?vols[i]:0),0),lower=layer?H*(1-oilV/V):H;
+ let col=blend(items.map(x=>x.c),vols);if(fx.has('soap'))col='#f3ead2';if(fx.has('floc'))col='#e3eef2';
+ const liq=$('#liq'),liq2=$('#liq2');
+ liq.setAttribute('height',lower);liq.setAttribute('y',224-lower);liq.setAttribute('fill',layer?blend(items.filter(x=>!oily(x)).map(x=>x.c),vols.filter((_,i)=>!oily(items[i]))):col);
+ liq2.setAttribute('height',layer?H-lower:0);liq2.setAttribute('y',224-H);liq2.setAttribute('fill',blend(items.filter(oily).map(x=>x.c),vols.filter((_,i)=>oily(items[i]))));
+ const top=224-H;let g='';
+ if(items.length&&(fx.has('gas')||fx.has('foam')))for(let i=0;i<14;i++){const x=52+((i*37)%96),r=2+(i%3);g+=`<circle class="bub" cx="${x}" cy="${220-(i%4)*8}" r="${r}" fill="#fff" opacity=".8" style="animation-delay:${(i*.17).toFixed(2)}s;animation-duration:${fx.has('foam')?1.4:2.2}s"/>`}
+ if(items.length&&fx.has('foam'))for(let i=0;i<8;i++)g+=`<ellipse cx="${50+i*14}" cy="${top+2}" rx="10" ry="7" fill="#fff" opacity=".9"/>`;
+ if(items.length&&fx.has('floc'))for(let i=0;i<12;i++)g+=`<circle cx="${54+((i*29)%92)}" cy="${214-(i%3)*5}" r="${3+(i%3)}" fill="#ffffff" opacity=".95"/>`;
+ if(items.length&&fx.has('thick'))g+=`<text x="100" y="${Math.min(215,top+30)}" text-anchor="middle" font-size="12" fill="#0006">mengental</text>`;
+ $('#fxG').innerHTML=g;
+ let s='';
+ if(items.length&&(fx.has('heat')||fx.has('steam')||fx.has('smoke'))){const sm=fx.has('smoke'),sc=sm?(lv>1?'#b7c46a':'#cfd6d4'):'#ffffff';for(let i=0;i<4;i++)s+=`<path class="steam" d="M${70+i*20} ${Math.max(30,top-4)} q-8 -12 0 -24 q8 -12 0 -24" fill="none" stroke="${sc}" stroke-width="${sm?8:4}" stroke-linecap="round" opacity=".7" style="animation-delay:${i*.6}s"/>`}
+ if(over)s+=`<path d="M160 36 q6 20 2 60" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 36 q-6 24 -2 70" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ $('#steamG').innerHTML=s;
+ $('#bench').classList.toggle('danger',lv===2);
+ const pill=$('#lvlPill');pill.className='pill p'+lv;pill.textContent=!items.length?'Gelas kosong':['Aman / reaksi ringan','Hati-hati','BAHAYA, jangan dicampur'][lv];
+ $('#tempPill').hidden=!(items.length&&fx.has('heat'));
+ const ph=mixPh();$('#volPill').hidden=!items.length;$('#volPill').textContent=(over?'Meluap! ':'')+'±'+fmt(V,0)+' ml'+(ph!==null?' · pH '+fmt(ph,1):'');$('#volPill').className='pill '+(over?'p2':'p0');
+ let html=res.map(x=>`<div class="rc l${x.r.l}"><h3>${esc(x.r.h)}</h3><div class="small">${esc(x.a.n)} + ${esc(x.b.n)}</div>${x.r.eq!=='—'?`<div class="eq">${esc(x.r.eq)}</div>`:''}<p>${esc(x.r.d)}</p><p><strong>Saran:</strong> ${esc(x.r.s)}</p></div>`).join('');
+ if(items.length>=2&&!res.length)html=`<div class="rc l0"><h3>Tidak ada reaksi berarti yang tercatat</h3><p>Bahan-bahan ini kemungkinan hanya tercampur atau terlarut. Ini bukan jaminan aman, jadi tetap uji dalam jumlah kecil.</p></div>`;
+ if(over)html=`<div class="rc l2"><h3>Gelas meluap</h3><p>Isi sekitar ${fmt(V,0)} ml, sedangkan gelas ini 1000 ml. Kurangi jumlah bahan.</p></div>`+html;
+ if(ph!==null&&items.length>=2)html+=`<div class="rc l${ph<3||ph>11.5?1:0}"><h3>Perkiraan pH ${fmt(ph,1)}</h3><p>Dihitung dari jumlah bahan di gelas, volume ±${fmt(V,0)} ml. Ubah jumlah dengan tombol − dan + untuk melihat pH bergeser.</p></div>`;
+ const note=(t,h,p,l=1)=>{const n=items.filter(x=>has(x,t)).map(x=>x.n);if(n.length)html+=`<div class="rc l${l}"><h3>${h}</h3><p>${esc(n.join(', '))}: ${p}</p></div>`};
+ note('racun','Beracun','jangan dipakai di produk kulit, mandi, atau makanan. Simpan jauh dari anak-anak.',2);
+ note('semen','Semen basah sangat basa','pH 12–13, bisa menyebabkan luka bakar kimia dan alergi kulit. Pakai sarung tangan, kacamata, dan sepatu bot. Bila kena mata, bilas air mengalir 15 menit.');
+ note('bakar','Mudah terbakar','jauhkan dari api, kompor, dan rokok.');
+ note('basakuat','Wajib pakai pelindung','kacamata, sarung tangan karet, dan lengan panjang. Siapkan air mengalir untuk membilas.');
+ if(items.length===1)html=`<div class="rc l0"><h3>${esc(items[0].n)}</h3><p>${esc(items[0].u)}</p><p><strong>Risiko:</strong> ${esc(items[0].r)}</p></div>`+html;
+ $('#res').innerHTML=html}
+$('#btnSaveMix').addEventListener('click',()=>{
+ if(!mix.length){msg('Gelas masih kosong.');return}
+ const res=analyse(),lv=res.reduce((m,x)=>Math.max(m,x.r.l),0),ph=mixPh();
+ addQuick($('#mixName').value.trim()||'Campuran '+new Date().toLocaleDateString('id-ID'),'Campuran','Bahan:\n'+mix.map(m=>`- ${byId[m.id].n}: ${fmt(m.q,2)} ${m.u}`).join('\n')+'\nStatus: '+['Aman / reaksi ringan','Hati-hati','BAHAYA'][lv]+(ph!==null?'\nPerkiraan pH: '+fmt(ph,1):'')+(res.length?'\n'+res.map(x=>'- '+x.r.h+': '+x.r.s).join('\n'):''));
+ $('#mixName').value='';msg('Tersimpan di Buku Lab, bagian Simpanan cepat.')});
+$('#btnPh').addEventListener('click',()=>{
+ const ab=mix.filter(m=>byId[m.id].ab);
+ if(!ab.length){msg('Tidak ada bahan bersifat asam-basa di gelas.');return}
+ prows=ab.map(m=>({id:m.id,q:m.q,u:m.u,k:byId[m.id].kd??100}));$('#phV').value=Math.max(1,Math.round(mix.reduce((s,m)=>s+volOf(m),0)));drawP();show('hitung');seg('ph');window.scrollTo(0,0)});
+
+/* ================= Hitung: reaksi ================= */
+const EQS=[
+['Soda kue + cuka','NaHCO3 + CH3COOH = CH3COONa + H2O + CO2'],
+['Bath bomb: asam sitrat + soda kue','C6H8O7 + NaHCO3 = Na3C6H5O7 + H2O + CO2'],
+['Sabun dari minyak kelapa (trilaurin) + NaOH','C39H74O6 + NaOH = C12H23O2Na + C3H8O3'],
+['Sabun cair dari minyak zaitun (triolein) + KOH','C57H104O6 + KOH = C18H33O2K + C3H8O3'],
+['Penjernihan air: tawas + soda kue','KAl(SO4)2 + NaHCO3 = Al(OH)3 + K2SO4 + Na2SO4 + CO2'],
+['Karat + asam fosfat','Fe2O3 + H3PO4 = FePO4 + H2O'],
+['Kapur tohor + air','CaO + H2O = Ca(OH)2'],
+['Netralisasi NaOH + HCl','NaOH + HCl = NaCl + H2O'],
+['Pembakaran etanol','C2H5OH + O2 = CO2 + H2O'],
+['Inversi gula pasir (asam + panas)','C12H22O11 + H2O = C6H12O6'],
+['Fermentasi gula oleh ragi','C6H12O6 = C2H5OH + CO2'],
+['Pembakaran gula','C12H22O11 + O2 = CO2 + H2O'],
+['Garam dapur dari soda kue + HCl','NaHCO3 + HCl = NaCl + H2O + CO2'],
+['Garam dapur dari soda ash + HCl','Na2CO3 + HCl = NaCl + H2O + CO2'],
+['Hidrasi semen (alit/C3S)','Ca3SiO5 + H2O = Ca3Si2O7·3H2O + Ca(OH)2'],
+['Hidrasi semen (belit/C2S)','Ca2SiO4 + H2O = Ca3Si2O7·3H2O + Ca(OH)2'],
+['Karbonasi beton di udara','Ca(OH)2 + CO2 = CaCO3 + H2O'],
+['Bata ringan (hebel): aluminium + kapur','Al + Ca(OH)2 + H2O = Ca3Al2O6·6H2O + H2'],
+['Membersihkan sisa semen dengan HCl','CaCO3 + HCl = CaCl2 + H2O + CO2'],
+['Tulis sendiri','']];
+$('#eqPreset').innerHTML=EQS.map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join('');
+let eqState=null,eqG={};
+function parseEq(s){const sides=s.split(/=|→|->|⟶/);if(sides.length!==2)throw Error('Pakai satu tanda = atau → di antara pereaksi dan hasil.');
+ const sp=t=>t.split('+').map(x=>x.trim().replace(/^\d+\s*(?=[A-Z(\[])/,'')).filter(Boolean);const L=sp(sides[0]),Rr=sp(sides[1]);if(!L.length||!Rr.length)throw Error('Kedua sisi harus berisi zat.');return[L,Rr]}
+function calcEq(){
+ $('#eqErr').textContent='';eqState=null;
+ const s=$('#eqIn').value.trim();if(!s){$('#eqOut').textContent='–';$('#eqMass').innerHTML='';$('#eqRes').innerHTML='';return}
+ try{const[L,Rr]=parseEq(s),co=balance(L,Rr),sp=[...L,...Rr],mw=sp.map(molarMass);
+  eqState={L,Rr,co,mw};
+  const side=(arr,off)=>arr.map((f,i)=>(co[off+i]>1?co[off+i]+' ':'')+pretty(f)).join(' + ');
+  $('#eqOut').textContent=side(L,0)+' → '+side(Rr,L.length);
+  $('#eqMass').innerHTML=`<h3 style="font-size:18px;margin-top:12px">Massa pereaksi yang Anda punya</h3><p class="small" style="margin:4px 0 8px">Isi gram tiap pereaksi untuk mencari pereaksi pembatas dan hasil teoritis.</p>`+L.map((f,i)=>`<label style="margin-bottom:8px">${esc(pretty(f))} <span>${fmt(mw[i],2)} g/mol</span><input type="number" inputmode="decimal" min="0" data-eq="${esc(f)}" value="${eqG[f]??''}" placeholder="gram"></label>`).join('');
+  eqMassCalc()}
+ catch(e){$('#eqErr').textContent=e.message;$('#eqOut').textContent='–';$('#eqMass').innerHTML='';$('#eqRes').innerHTML=''}}
+function eqMassCalc(){
+ if(!eqState)return;const{L,Rr,co,mw}=eqState;
+ const g=L.map(f=>+eqG[f]||0);
+ let rows=L.map((f,i)=>`<tr><td>${esc(pretty(f))}</td><td class="n">${co[i]}</td><td class="n">${fmt(mw[i],2)}</td></tr>`).join('')+Rr.map((f,i)=>`<tr><td>${esc(pretty(f))}</td><td class="n">${co[L.length+i]}</td><td class="n">${fmt(mw[L.length+i],2)}</td></tr>`).join('');
+ let html=`<table class="tbl"><thead><tr><th>Zat</th><th class="n">Koef.</th><th class="n">g/mol</th></tr></thead><tbody>${rows}</tbody></table>`;
+ if(g.every(v=>v>0)){
+  const ext=L.map((f,i)=>g[i]/mw[i]/co[i]),xi=Math.min(...ext),lim=ext.indexOf(xi);
+  html+=`<p><strong>Pereaksi pembatas:</strong> ${esc(pretty(L[lim]))}</p><table class="tbl"><thead><tr><th>Hasil teoritis</th><th class="n">gram</th></tr></thead><tbody>${Rr.map((f,i)=>`<tr><td>${esc(pretty(f))}</td><td class="n">${fmt(xi*co[L.length+i]*mw[L.length+i],2)}</td></tr>`).join('')}</tbody></table>`;
+  const left=L.map((f,i)=>[f,g[i]-xi*co[i]*mw[i]]).filter(x=>x[1]>1e-6);
+  if(left.length)html+=`<p>Sisa tidak bereaksi: ${left.map(([f,v])=>esc(pretty(f))+' '+fmt(v,2)+' g').join(', ')}</p>`;
+  if(Rr.includes('CO2')){const i=Rr.indexOf('CO2');html+=`<p>Gas CO₂ ≈ ${fmt(xi*co[L.length+i]*24.5,1)} liter pada suhu ruang.</p>`}
+ }else if(g.some(v=>v>0))html+=`<p>Isi gram semua pereaksi untuk melihat hasil.</p>`;
+ $('#eqRes').innerHTML=html}
+$('#eqPreset').addEventListener('change',e=>{const v=EQS[+e.target.value][1];$('#eqIn').value=v;eqG={};calcEq();if(!v)$('#eqIn').focus()});
+$('#eqIn').addEventListener('input',calcEq);
+$('#eqMass').addEventListener('input',e=>{if(e.target.dataset.eq){eqG[e.target.dataset.eq]=e.target.value;eqMassCalc()}});
+function calcMM(){const s=$('#mmIn').value.trim();if(!s){$('#mmOut').textContent='';$('#mmComp').innerHTML='';return}
+ try{const c=parseFormula(s),m=Object.entries(c).reduce((a,[e,n])=>a+AW[e]*n,0);$('#mmOut').textContent=pretty(s)+' = '+fmt(m,3)+' g/mol';$('#mmOut').className='';
+  $('#mmComp').innerHTML=Object.entries(c).map(([e,n])=>{const p=AW[e]*n/m*100;return`<div><b>${e}</b><i style="width:${p.toFixed(1)}%"></i><span style="text-align:end">${fmt(p,1)}%</span></div>`}).join('')}
+ catch(e){$('#mmOut').textContent=e.message;$('#mmOut').className='err';$('#mmComp').innerHTML=''}}
+$('#mmIn').addEventListener('input',calcMM);
+$('#saveEq').addEventListener('click',()=>{if(!eqState)return;let t=$('#eqOut').textContent+'\n'+$('#eqRes').innerText;addQuick('Reaksi: '+$('#eqOut').textContent.slice(0,60),'Reaksi',t);flash('#saveEq')});
+
+/* ================= Hitung: pH ================= */
+let prows=[{id:'sitrat',q:2,u:'g',k:100},{id:'sodakue',q:1,u:'g',k:100}];
+const abList=()=>C.filter(x=>x.ab&&mwOf(x)>0);
+const pSel=(v,cls='b')=>`<select class="${cls}" aria-label="Bahan">${abList().map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
+function drawP(){$('#prows').innerHTML=prows.map((r,i)=>`<div class="prow" data-i="${i}">${pSel(r.id)}<input type="number" inputmode="decimal" min="0" value="${r.q}" aria-label="Jumlah"><select class="u" aria-label="Satuan"><option${r.u==='g'?' selected':''}>g</option><option${r.u==='ml'?' selected':''}>ml</option></select><input class="k" type="number" inputmode="decimal" min="0" max="100" value="${r.k}" aria-label="Kadar persen"><button aria-label="Hapus">✕</button></div>`).join('');
+ $('#phAdj').innerHTML=['sitrat','laktat','cuka','sodakue','sodaash','naoh','koh'].filter(id=>byId[id]).map(id=>`<option value="${id}">${esc(byId[id].n)}</option>`).join('');calcPh()}
+$('#prows').addEventListener('input',e=>{const r=e.target.closest('.prow');if(!r)return;const i=+r.dataset.i,s=r.querySelectorAll('select'),n=r.querySelectorAll('input');
+ const nid=s[0].value;if(nid!==prows[i].id){prows[i]={id:nid,q:+n[0].value||0,u:byId[nid].un||'g',k:byId[nid].kd??100};drawP();return}
+ prows[i]={id:nid,q:+n[0].value||0,u:s[1].value,k:+n[1].value||0};calcPh()});
+$('#prows').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;prows.splice(+e.target.closest('.prow').dataset.i,1);drawP()});
+$('#addP').addEventListener('click',()=>{prows.push({id:'cuka',q:10,u:'ml',k:5});drawP()});
+['#phV','#phT','#phAdj'].forEach(s=>$(s).addEventListener('input',calcPh));
+function calcPh(){
+ const V=+$('#phV').value||0;
+ if(!(V>0)||!prows.some(r=>r.q>0)){$('#phOut').textContent='–';$('#phNote').textContent='Isi jumlah bahan dan volume.';$('#phAdjOut').textContent='';return}
+ const ph=phSolve(prows,V);$('#phOut').textContent=ph<0?'< 0':ph>14?'> 14':fmt(ph,2);$('#phMark').style.left=Math.max(0,Math.min(100,ph/14*100))+'%';
+ $('#phNote').textContent=ph<2?'Asam kuat: korosif, wajib sarung tangan.':ph<4.5?'Asam: cocok untuk pembersih kerak, terlalu asam untuk kulit.':ph<5.5?'Asam ringan: setara kulit sehat (4,5–5,5).':ph<=7?'Rentang ideal sabun cair untuk kulit sensitif (5,5–7).':ph<=9?'Basa ringan: masih umum untuk sabun dan pembersih.':ph<=11.5?'Basa: bisa membuat kulit kering dan gatal. Cocok untuk pembersih lantai dan lemak.':'Basa kuat: korosif, hanya untuk pembersih berat dan wajib pelindung.';
+ const T=+$('#phT').value,adj=$('#phAdj').value;
+ if(!isFinite(T)||!adj){$('#phAdjOut').textContent='';return}
+ const x=byId[adj],k=x.kd??100,u=x.un||'g',isAcid=has(x,'asam');
+ const at=q=>phSolve(prows.concat([{id:adj,q,u,k}]),V);
+ if(isAcid?T>=ph:T<=ph){$('#phAdjOut').textContent=`pH sekarang ${fmt(ph,2)}. ${x.n} ${isAcid?'menurunkan':'menaikkan'} pH, jadi pilih bahan lain untuk target ${fmt(T,1)}.`;return}
+ let lo=0,hi=1;while((isAcid?at(hi)>T:at(hi)<T)&&hi<1e5)hi*=2;
+ if(hi>=1e5){$('#phAdjOut').textContent='Target pH tidak bisa dicapai dengan bahan ini.';return}
+ for(let i=0;i<50;i++){const m=(lo+hi)/2;if(isAcid?at(m)>T:at(m)<T)lo=m;else hi=m}
+ $('#phAdjOut').textContent=`Tambahkan ±${fmt(hi,2)} ${u} ${x.n}${k<100?' ('+fmt(k)+'%)':''} untuk mencapai pH ${fmt(T,1)}. Tambahkan bertahap dan ukur ulang.`}
+
+/* ================= Hitung: sabun ================= */
+let oils=[{id:'kelapa',g:300},{id:'sawit',g:400},{id:'zaitun',g:300}];
+const oilSel=v=>`<select aria-label="Jenis minyak">${OILS.map(o=>`<option value="${o.id}"${o.id===v?' selected':''}>${esc(o.n)}</option>`).join('')}</select>`;
+function drawOils(){$('#oils').innerHTML=oils.map((o,i)=>`<div class="oil" data-i="${i}">${oilSel(o.id)}<input type="number" inputmode="decimal" min="0" value="${o.g}" aria-label="Gram"><button aria-label="Hapus">✕</button></div>`).join('');calcSabun()}
+$('#oils').addEventListener('input',e=>{const r=e.target.closest('.oil');if(!r)return;oils[+r.dataset.i]={id:r.querySelector('select').value,g:+r.querySelector('input').value||0};calcSabun()});
+$('#oils').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;oils.splice(+e.target.closest('.oil').dataset.i,1);drawOils()});
+$('#addOil').addEventListener('click',()=>{oils.push({id:'kedelai',g:100});drawOils()});
+['#alk','#sf','#conc','#pur'].forEach(s=>$(s).addEventListener('input',calcSabun));
+let lastSabun='';
+function calcSabun(){
+ const alk=$('#alk').value,sf=(+$('#sf').value||0)/100,conc=(+$('#conc').value||33)/100,pur=(+$('#pur').value||100)/100;
+ $('#pur').closest('label').style.opacity=alk==='koh'?1:.45;
+ const total=oils.reduce((s,o)=>s+o.g,0);
+ let need=oils.reduce((s,o)=>s+o.g*(OILS.find(x=>x.id===o.id)?.sap||0),0)*(1-sf);if(alk==='koh')need=need*1.403/pur;
+ const water=need*(1-conc)/conc;
+ $('#oAlk').textContent=fmt(need)+' g '+(alk==='koh'?'KOH':'NaOH');$('#oAir').textContent=fmt(water)+' g';$('#oOil').textContent=fmt(total)+' g';$('#oTot').textContent=fmt(total+need+water)+' g';
+ lastSabun=`Sabun ${alk==='koh'?'cair (KOH)':'padat (NaOH)'}\n`+oils.map(o=>`- ${OILS.find(x=>x.id===o.id)?.n}: ${fmt(o.g)} g`).join('\n')+`\nAlkali: ${fmt(need)} g ${alk.toUpperCase()}${alk==='koh'?' (kemurnian '+fmt(pur*100,0)+'%)':''}\nAir: ${fmt(water)} g\nSuperfat ${fmt(sf*100)}%, konsentrasi ${fmt(conc*100,0)}%`}
+$('#saveSabun').addEventListener('click',()=>{addQuick('Sabun '+new Date().toLocaleDateString('id-ID'),'Sabun',lastSabun);flash('#saveSabun')});
+
+/* ================= Hitung: formula persen ================= */
+const PRESETS=[
+{n:'Sabun cair kulit sensitif (contoh)',r:[['SLES',10],['CAPB',6],['Gliserin',3],['Garam',1],['Asam sitrat (atur pH)',0.1],['Pewangi hipoalergenik',0.3],['Natrium benzoat',0.5],['EDTA dinatrium',0.1]]},
+{n:'Sampo mobil (contoh)',r:[['SLES',12],['CAPB',3],['Garam',1],['Pewangi',0.3],['Natrium benzoat',0.3]]},
+{n:'Pembersih kaca (contoh)',r:[['Alkohol 70%',25],['SLES',0.3]]},
+{n:'Kosong',r:[]}];
+let frows=[];
+$('#preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');
+function loadPreset(i){frows=PRESETS[i].r.map(([n,p])=>({n,p}));if(frows.length)fillAir();else drawF()}
+function fillAir(){frows=frows.filter(r=>r.n!=='Air');const s=frows.reduce((a,r)=>a+r.p,0);if(s<100)frows.push({n:'Air',p:+(100-s).toFixed(2)});drawF()}
+function drawF(){$('#frows').innerHTML=frows.map((r,i)=>`<div class="frow" data-i="${i}"><input value="${esc(r.n)}" aria-label="Nama bahan"><input type="number" inputmode="decimal" step="0.1" min="0" value="${r.p}" aria-label="Persen"><output></output><button aria-label="Hapus">✕</button></div>`).join('');calcF()}
+$('#frows').addEventListener('input',e=>{const r=e.target.closest('.frow');if(!r)return;const[a,b]=r.querySelectorAll('input');frows[+r.dataset.i]={n:a.value,p:+b.value||0};calcF()});
+$('#frows').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;frows.splice(+e.target.closest('.frow').dataset.i,1);drawF()});
+$('#addF').addEventListener('click',()=>{frows.push({n:'Bahan baru',p:0});drawF()});
+$('#fillAir').addEventListener('click',fillAir);
+$('#preset').addEventListener('change',e=>loadPreset(+e.target.value));
+$('#batch').addEventListener('input',calcF);
+const formulaText=()=>{const b=+$('#batch').value||0;return`Batch ${fmt(b,0)} g\n`+frows.map(r=>`- ${r.n}: ${fmt(r.p,2)}% = ${fmt(r.p/100*b,2)} g`).join('\n')};
+function calcF(){const b=+$('#batch').value||0,t=frows.reduce((s,r)=>s+r.p,0);
+ $$('#frows .frow').forEach((el,i)=>el.querySelector('output').textContent=fmt(frows[i].p/100*b,2)+' g');
+ $('#fTot').textContent=fmt(t,2)+'%';$('#fBar').style.width=Math.min(100,t)+'%';
+ $('#fNote').textContent=Math.abs(t-100)<.01?'Pas 100%. Formula siap ditimbang.':t>100?'Lebih dari 100%. Kurangi salah satu bahan.':'Kurang '+fmt(100-t,2)+'%. Tekan "Isi sisa dengan air".'}
+$('#saveF').addEventListener('click',()=>{addQuick(PRESETS[+$('#preset').value].n.replace(' (contoh)',''),'Formula',formulaText());flash('#saveF')});
+
+/* ================= Hitung: pengenceran ================= */
+let lastE='';
+function calcE(){const c1=+$('#c1').value,c2=+$('#c2').value,v2=+$('#v2').value;
+ if(!(c1>0&&c2>0&&v2>0)||c2>=c1){['#eV1','#eAir','#eTot'].forEach(s=>$(s).textContent='–');$('#eNote').textContent=c2>=c1?'Kadar yang diinginkan harus lebih kecil dari kadar bahan pekat.':'Isi semua angka.';lastE='';return}
+ const v1=c2*v2/c1;$('#eV1').textContent=fmt(v1)+' ml';$('#eAir').textContent=fmt(v2-v1)+' ml';$('#eTot').textContent=fmt(v2)+' ml';
+ $('#eNote').textContent=`Campur ${fmt(v1)} ml bahan ${fmt(c1)}% dengan ${fmt(v2-v1)} ml air.`;
+ lastE=`Pengenceran ${fmt(c1)}% → ${fmt(c2)}%\nBahan pekat: ${fmt(v1)} ml\nAir: ${fmt(v2-v1)} ml\nTotal: ${fmt(v2)} ml`}
+['#c1','#c2','#v2'].forEach(s=>$(s).addEventListener('input',calcE));
+$('#saveE').addEventListener('click',()=>{if(!lastE)return;addQuick('Pengenceran '+$('#c1').value+'% → '+$('#c2').value+'%','Pengenceran',lastE);flash('#saveE')});
+function seg(c){for(const x of $('#seg').children)x.setAttribute('aria-pressed',x.dataset.c===c);$$('.calc').forEach(el=>el.classList.toggle('on',el.id==='c-'+c))}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)seg(b.dataset.c)});
+function flash(s){const b=$(s),t=b.textContent;b.textContent='Tersimpan ✓';setTimeout(()=>b.textContent=t,1400)}
+
+/* ================= Tab: Bahan ================= */
+const lvTag=x=>has(x,'basakuat')||has(x,'asamkuat')||has(x,'klorin')||has(x,'racun')?'b':has(x,'bakar')||has(x,'oksidator')||has(x,'amonia')?'w':'';
+function drawB(){const q=$('#q').value.toLowerCase();
+ $('#blist').innerHTML=C.filter(x=>(x.n+x.ex+x.f+x.u).toLowerCase().includes(q)).map(x=>{const mw=mwOf(x),t=lvTag(x);
+  return`<div class="card bcard" style="--c:${esc(x.c)}"><i></i><div><h3>${esc(x.n)}</h3><div class="small">${esc(x.ex)}${x.f?' · '+esc(pretty(x.f)):''}${mw>0?' · '+fmt(mw,2)+' g/mol':''} · pH ${esc(x.ph||'–')}</div><p>${esc(x.u)}</p><p><span class="tag ${t}">${t==='b'?'Berbahaya':t==='w'?'Hati-hati':'Umumnya aman'}</span>${x.custom?'<span class="tag">Bahan saya</span>':''} ${esc(x.r)}</p>${x.custom?`<button data-del="${esc(x.id)}" style="min-height:36px">Hapus bahan</button>`:''}</div></div>`}).join('')||'<p class="empty">Bahan tidak ditemukan.</p>'}
+$('#q').addEventListener('input',drawB);
+$('#bCat').innerHTML=CATS.filter(c=>c[0]!=='all'&&c[0]!=='saya').map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('#bTags').innerHTML=TAGS.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join('');
+$('#btnNewB').addEventListener('click',()=>{$('#bForm').hidden=false;$('#bN').focus()});
+$('#bCancel').addEventListener('click',()=>{$('#bForm').reset();$('#bForm').hidden=true;$('#bErr').textContent=''});
+$('#bForm').addEventListener('submit',e=>{e.preventDefault();const f=$('#bF').value.trim();
+ if(f){try{parseFormula(f)}catch(err){$('#bErr').textContent='Rumus: '+err.message;return}}
+ const x={id:'u'+uid(),n:$('#bN').value.trim(),ex:$('#bEx').value.trim()||'Bahan saya',f,cat:$('#bCat').value,c:$('#bC').value,ph:$('#bPh').value.trim(),t:$$('#bTags input:checked').map(i=>i.value),u:$('#bU').value.trim()||'–',r:$('#bR').value.trim()||'Belum dicatat.'};
+ MY.push(x);save('labkimia.bahan',MY);rebuild();$('#bForm').reset();$('#bForm').hidden=true;$('#bErr').textContent='';drawB();drawShelf()});
+$('#blist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus?';b.style.color='var(--bad)';return}
+ MY=MY.filter(x=>x.id!==b.dataset.del);save('labkimia.bahan',MY);rebuild();drawB();drawShelf();drawMix()});
+
+/* ================= Buku Lab ================= */
+const RATES=[['busa','Busa'],['kental','Kekentalan'],['nyaman','Nyaman di kulit'],['bau','Aroma'],['bersih','Daya bersih']];
+const SKIN={none:['Tidak ada reaksi',0,''],ringan:['Gatal ringan',10,'w'],merah:['Kemerahan',25,'b'],iritasi:['Iritasi / perih',40,'b'],belum:['Belum diuji',0,'w']};
+let U=load('labkimia.uji',[]),Q=load('labkimia.resep',[]),cmpSel=new Set(),editId=null,fotos=[],rates={};
+const score=u=>{const v=RATES.map(([k])=>u.nilai?.[k]).filter(x=>x>0);if(!v.length)return null;return Math.max(0,Math.round(v.reduce((a,b)=>a+b,0)/v.length*20-(SKIN[u.kulit]?.[1]||0)))};
+$('#uRates').innerHTML=RATES.map(([k,n])=>`<label style="margin-top:8px">${n}<div class="rate" data-k="${k}">${[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div></label>`).join('');
+$('#uRates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k,v=+b.dataset.v;rates[k]=rates[k]===v?0:v;drawRates()});
+const drawRates=()=>$$('#uRates .rate').forEach(r=>[...r.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v<=(rates[r.dataset.k]||0))));
+function openForm(u,dup){
+ editId=u&&!dup?u.id:null;$('#uFormTitle').textContent=editId?'Ubah uji coba':dup?'Versi baru dari '+u.judul:'Uji coba baru';
+ $('#uProj').value=u?.proyek||($('#fProj').value!=='all'?$('#fProj').value:'');$('#uJudul').value=u?(dup?'':u.judul):'';
+ $('#uVer').value=dup?nextVer(u.proyek):(u?.versi||nextVer($('#uProj').value));$('#uTgl').value=dup||!u?today():u.tgl;
+ $('#uFormula').value=u?.formula||'';$('#uPh').value=dup?'':(u?.ph??'');$('#uBiaya').value=u?.biaya??'';$('#uQty').value=u?.qty??'';
+ $('#uKulit').value=dup?'belum':(u?.kulit||'belum');$('#uCat').value=dup?'':(u?.catatan||'');
+ rates=dup||!u?{}:{...u.nilai};fotos=dup||!u?[]:[...(u.foto||[])];drawRates();drawFotos();$('#uErr').textContent='';
+ $('#uForm').hidden=false;$('#uForm').scrollIntoView({behavior:'smooth',block:'start'})}
+const nextVer=p=>{const n=U.filter(x=>x.proyek===p).length;return'v'+(n+1)};
+$('#uProj').addEventListener('change',()=>{if(!editId)$('#uVer').value=nextVer($('#uProj').value)});
+$('#btnNewU').addEventListener('click',()=>openForm(null));
+$('#uCancel').addEventListener('click',()=>{$('#uForm').hidden=true});
+$('#uImport').addEventListener('click',()=>{$('#uFormula').value=formulaText()});
+$('#uFoto').addEventListener('change',async e=>{for(const f of [...e.target.files]){if(fotos.length>=3)break;try{fotos.push(await shrink(f))}catch(err){}}e.target.value='';drawFotos()});
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.6))};img.onerror=no;img.src=url})}
+const drawFotos=()=>$('#uFotos').innerHTML=fotos.map((f,i)=>`<button type="button" data-i="${i}" style="padding:0;border:0;background:none;position:relative" aria-label="Hapus foto"><img src="${f}" alt=""><span style="position:absolute;top:2px;right:6px;color:#fff;text-shadow:0 0 3px #000">✕</span></button>`).join('');
+$('#uFotos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fotos.splice(+b.dataset.i,1);drawFotos()}});
+$('#uForm').addEventListener('submit',e=>{e.preventDefault();
+ const u={id:editId||uid(),proyek:$('#uProj').value.trim(),judul:$('#uJudul').value.trim(),versi:$('#uVer').value.trim()||'v1',tgl:$('#uTgl').value||today(),formula:$('#uFormula').value,ph:$('#uPh').value===''?null:+$('#uPh').value,biaya:$('#uBiaya').value===''?null:+$('#uBiaya').value,qty:$('#uQty').value===''?null:+$('#uQty').value,nilai:{...rates},kulit:$('#uKulit').value,catatan:$('#uCat').value,foto:fotos};
+ const prev=U;U=editId?U.map(x=>x.id===editId?u:x):[u,...U];
+ if(!save('labkimia.uji',U)){U=prev;$('#uErr').textContent='Penyimpanan penuh. Hapus beberapa foto atau uji coba lama, lalu coba lagi.';return}
+ $('#uForm').hidden=true;drawLab()});
+function drawLab(){
+ const projs=[...new Set(U.map(x=>x.proyek).filter(Boolean))].sort();
+ const cur=$('#fProj').value||'all';$('#fProj').innerHTML='<option value="all">Semua proyek</option>'+projs.map(p=>`<option${p===cur?' selected':''}>${esc(p)}</option>`).join('');
+ $('#projList').innerHTML=projs.map(p=>`<option value="${esc(p)}">`).join('');
+ const pf=$('#fProj').value;let list=U.filter(x=>pf==='all'||x.proyek===pf);
+ list=list.slice().sort($('#fSort').value==='skor'?(a,b)=>(score(b)??-1)-(score(a)??-1):(a,b)=>(b.tgl||'').localeCompare(a.tgl||'')||0);
+ const best=Math.max(-1,...list.map(x=>score(x)??-1));
+ $('#entries').innerHTML=list.map(u=>{const s=score(u),sk=SKIN[u.kulit]||SKIN.belum,per=u.biaya&&u.qty?u.biaya/u.qty:null;
+  return`<article class="card entry" data-id="${esc(u.id)}"><div class="ehead"><div><h3>${esc(u.judul)}</h3><div class="small">${esc(u.proyek)} · ${esc(u.versi)} · ${esc(u.tgl)}</div></div><div style="text-align:end"><div class="score">${s??'–'}</div><div class="small">${s===best&&s!==null&&list.length>1?'terbaik':'skor'}</div></div></div>
+  <div class="meta">${u.ph!=null?`<span class="tag">pH ${fmt(u.ph,1)}</span>`:''}<span class="tag ${sk[2]}">${sk[0]}</span>${per?`<span class="tag">Rp${fmt(per,0)}/unit</span>`:''}</div>
+  ${RATES.filter(([k])=>u.nilai?.[k]).map(([k,n])=>`<div class="mini"><span>${n}</span><i style="width:${u.nilai[k]*20}%"></i><b>${u.nilai[k]}</b></div>`).join('')}
+  ${u.formula?`<pre>${esc(u.formula)}</pre>`:''}${u.catatan?`<p style="margin:6px 0;font-size:14px">${esc(u.catatan)}</p>`:''}
+  ${u.foto?.length?`<div class="photos">${u.foto.map(f=>`<img src="${esc(f)}" alt="Foto uji coba">`).join('')}</div>`:''}
+  <div class="row" style="margin-top:10px"><label style="display:flex;align-items:center;gap:6px;font-weight:500;min-height:44px"><input type="checkbox" data-a="cmp" style="width:20px;height:20px;min-height:0"${cmpSel.has(u.id)?' checked':''}>Bandingkan</label><button data-a="pdf">PDF</button><button data-a="dup">Versi baru</button><button data-a="edit">Ubah</button><button data-a="del">Hapus</button></div></article>`}).join('')||`<div class="empty card"><p>Belum ada uji coba${pf!=='all'?' di proyek ini':''}.</p><p class="small">Tekan "+ Uji coba baru" setiap kali Anda membuat satu batch percobaan.</p></div>`;
+ /* tren */
+ const tl=U.filter(x=>pf!=='all'&&x.proyek===pf&&score(x)!==null).sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||''));
+ $('#trend').innerHTML=tl.length>1?`<div class="card" style="margin-bottom:12px"><h3 style="font-size:18px">Perkembangan skor: ${esc(pf)}</h3><div class="trend">${tl.map(u=>`<div><span>${esc(u.versi)}</span><i style="width:${score(u)}%"></i><b style="text-align:end">${score(u)}</b></div>`).join('')}</div></div>`:'';
+ /* bandingkan */
+ const sel=U.filter(x=>cmpSel.has(x.id));
+ if(sel.length>=2){
+  const rowsDef=[['Skor',u=>score(u),1],['pH',u=>u.ph,0],...RATES.map(([k,n])=>[n,u=>u.nilai?.[k]||null,1]),['Reaksi kulit',u=>(SKIN[u.kulit]||SKIN.belum)[0],null],['Biaya/unit (Rp)',u=>u.biaya&&u.qty?Math.round(u.biaya/u.qty):null,-1]];
+  const body=rowsDef.map(([n,fn,dir])=>{const vals=sel.map(fn);let bi=-1;if(dir){const nums=vals.map(v=>typeof v==='number'?v:null);const cand=nums.filter(v=>v!==null);if(cand.length>1){const t=dir>0?Math.max(...cand):Math.min(...cand);if(cand.filter(v=>v===t).length===1)bi=nums.indexOf(t)}}
+   return`<tr><td>${n}</td>${vals.map((v,i)=>`<td class="${i===bi?'best':''}">${v===null||v===undefined?'–':typeof v==='number'?fmt(v,1):esc(v)}</td>`).join('')}</tr>`}).join('');
+  $('#cmp').innerHTML=`<div class="cmpbox"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">Perbandingan ${sel.length} uji coba</h3><div class="row"><button id="cmpPdf">Unduh PDF</button><button id="cmpClear">Tutup</button></div></div><div class="scroll"><table class="tbl"><thead><tr><th></th>${sel.map(u=>`<th>${esc(u.versi)} · ${esc(u.judul)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="small">Sel berwarna menunjukkan nilai terbaik di baris itu.</p></div>`;
+  $('#cmpClear').addEventListener('click',()=>{cmpSel.clear();drawLab()});
+ }else $('#cmp').innerHTML=sel.length===1?'<p class="small">Pilih satu uji coba lagi untuk dibandingkan.</p>':'';
+ drawQuick()}
+$('#fProj').addEventListener('change',drawLab);$('#fSort').addEventListener('change',drawLab);
+$('#entries').addEventListener('change',e=>{if(e.target.dataset.a!=='cmp')return;const id=e.target.closest('.entry').dataset.id;e.target.checked?cmpSel.add(id):cmpSel.delete(id);drawLab()});
+$('#entries').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=U.find(x=>x.id===b.closest('.entry').dataset.id);if(!u)return;
+ if(b.dataset.a==='edit')openForm(u);if(b.dataset.a==='dup')openForm(u,true);
+ if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus?';b.style.color='var(--bad)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Hapus';b.style.color=''}},3000);return}U=U.filter(x=>x!==u);cmpSel.delete(u.id);save('labkimia.uji',U);drawLab()}});
+/* simpanan cepat (kompatibel dengan versi lama) */
+function addQuick(nama,tipe,isi){Q.unshift({id:uid(),nama,tipe,isi,catatan:'',waktu:new Date().toLocaleString('id-ID')});save('labkimia.resep',Q);drawQuick()}
+function drawQuick(){$('#qlist').innerHTML=Q.length?Q.map(r=>`<div class="card qcard" data-id="${esc(r.id)}"><h3 style="font-size:17px">${esc(r.nama)}</h3><div class="small">${esc(r.tipe)} · ${esc(r.waktu)}</div><pre>${esc(r.isi)}</pre><label>Catatan<textarea rows="2">${esc(r.catatan)}</textarea></label><div class="row" style="margin-top:8px"><button data-a="copy">Salin</button><button data-a="uji">Jadikan uji coba</button><button data-a="del">Hapus</button></div></div>`).join(''):'<p class="small">Belum ada.</p>'}
+$('#qlist').addEventListener('input',e=>{const c=e.target.closest('.qcard');if(!c||e.target.tagName!=='TEXTAREA')return;const r=Q.find(x=>x.id===c.dataset.id);if(r){r.catatan=e.target.value;save('labkimia.resep',Q)}});
+$('#qlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=Q.find(x=>x.id===b.closest('.qcard').dataset.id);if(!r)return;
+ if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(r.nama+'\n'+r.isi+(r.catatan?'\nCatatan: '+r.catatan:''));b.textContent='Tersalin ✓'}catch(err){b.textContent='Gagal menyalin'}setTimeout(()=>b.textContent='Salin',1400)}
+ if(b.dataset.a==='uji'){openForm(null);$('#uJudul').value=r.nama;$('#uFormula').value=r.isi}
+ if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus?';b.style.color='var(--bad)';return}Q=Q.filter(x=>x!==r);save('labkimia.resep',Q);drawQuick()}});
+/* cadangan */
+$('#bkCopy').addEventListener('click',async()=>{const data=JSON.stringify({app:'labkimia',v:2,uji:U,resep:Q,bahan:MY});try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='Tersalin ('+fmt(data.length/1024,0)+' KB). Tempel ke tempat aman.'}catch(err){$('#bkIn').value=data;$('#bkIn').select();$('#bkMsg').textContent='Tidak bisa menyalin otomatis. Teks ada di kotak, salin manual.'}});
+$('#bkRestore').addEventListener('click',()=>{try{const d=JSON.parse($('#bkIn').value);if(d.app!=='labkimia')throw 0;
+ const merge=(a,b)=>{const ids=new Set(a.map(x=>x.id));return a.concat((b||[]).filter(x=>x&&x.id&&!ids.has(x.id)))};
+ U=merge(U,d.uji);Q=merge(Q,d.resep);MY=merge(MY,d.bahan);const ok=save('labkimia.uji',U)&&save('labkimia.resep',Q)&&save('labkimia.bahan',MY);
+ rebuild();drawLab();drawB();drawShelf();$('#bkIn').value='';$('#bkMsg').textContent=ok?'Data berhasil dipulihkan.':'Sebagian data tidak muat di penyimpanan.'}
+ catch(err){$('#bkMsg').textContent='Teks cadangan tidak dikenali.'}});
+
+/* ================= PDF ================= */
+const SUBN='₀₁₂₃₄₅₆₇₈₉';
+const pdfTxt=s=>String(s??'').replace(/[₀-₉]/g,c=>SUBN.indexOf(c)).replace(/⁺/g,'+').replace(/⁻/g,'-').replace(/→|⟶/g,'->').replace(/⇌/g,'<=>').replace(/↑/g,'(g)').replace(/↓/g,'(endapan)').replace(/≈/g,'~').replace(/[−–—]/g,'-').replace(/✓|✕/g,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF]/g,'');
+/* Pembuat PDF mini (tanpa pustaka luar, bisa offline) */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+class MiniPdf{
+ constructor(){this.pages=[[]];this.cur=0;this.f='F1';this.fs=10;this.tc='0 0 0';this.fc='0 0 0';this.imgs=[];this.K=72/25.4;this.PH=841.89}
+ setFont(fam,st){this.f=fam==='courier'?'F3':st==='bold'?'F2':'F1'}
+ setFontSize(s){this.fs=s}
+ col(a){const[r,g,b]=a.length===1?[a[0],a[0],a[0]]:a;return[r,g,b].map(v=>(v/255).toFixed(3)).join(' ')}
+ setTextColor(...a){this.tc=this.col(a)}
+ setFillColor(...a){this.fc=this.col(a)}
+ w(s){if(this.f==='F3')return s.length*600*this.fs/1000/this.K;const T=this.f==='F2'?HB:HW;let t=0;for(const ch of s){const c=ch.charCodeAt(0);t+=c>=32&&c<=126?T[c-32]:556}return t*this.fs/1000/this.K}
+ splitTextToSize(text,maxW){const out=[];for(const para of String(text).split('\n')){let line='';for(let word of para.split(' ')){while(this.w(word)>maxW){let i=word.length;while(i>1&&this.w(word.slice(0,i))>maxW)i--;if(line){out.push(line);line=''}out.push(word.slice(0,i));word=word.slice(i)}const t=line?line+' '+word:word;if(this.w(t)>maxW&&line){out.push(line);line=word}else line=t}out.push(line)}return out}
+ esc(s){return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+ text(t,x,y,o={}){const arr=Array.isArray(t)?t:[t],lh=this.fs*1.15/this.K;arr.forEach((s,i)=>{let xx=x;if(o.align==='right')xx=x-this.w(s);this.pages[this.cur].push(`BT /${this.f} ${this.fs} Tf ${this.tc} rg ${(xx*this.K).toFixed(2)} ${(this.PH-(y+i*lh)*this.K).toFixed(2)} Td (${this.esc(s)}) Tj ET`)})}
+ rect(x,y,w,h){const K=this.K;this.pages[this.cur].push(`${this.fc} rg ${(x*K).toFixed(2)} ${(this.PH-(y+h)*K).toFixed(2)} ${(w*K).toFixed(2)} ${(h*K).toFixed(2)} re f`)}
+ addPage(){this.pages.push([]);this.cur=this.pages.length-1}
+ getNumberOfPages(){return this.pages.length}
+ setPage(i){this.cur=i-1}
+ addImage(im,_,x,y,w,h){/* im = {bin,pw,ph} */const n=this.imgs.push(im);const K=this.K;this.pages[this.cur].push(`q ${(w*K).toFixed(2)} 0 0 ${(h*K).toFixed(2)} ${(x*K).toFixed(2)} ${(this.PH-(y+h)*K).toFixed(2)} cm /Im${n} Do Q`)}
+ output(){
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const cat=add(''),pages=add('');
+  const fonts=['Helvetica','Helvetica-Bold','Courier'].map(b=>add(`<< /Type /Font /Subtype /Type1 /BaseFont /${b} /Encoding /WinAnsiEncoding >>`));
+  const imIds=this.imgs.map(im=>add(`<< /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`));
+  const res=`<< /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R >> /XObject << ${imIds.map((id,i)=>`/Im${i+1} ${id} 0 R`).join(' ')} >> >>`;
+  const kids=this.pages.map(p=>{const c=p.join('\n');const cid=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);return add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 595.28 841.89] /Resources ${res} /Contents ${cid} 0 R >>`)});
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pages} 0 R >>`;objs[pages-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'})}}
+function prepImg(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);const d=c.toDataURL('image/jpeg',.8);ok({bin:atob(d.split(',')[1]),pw:c.width,ph:c.height})}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=src})}
+const LV=[[11,122,117],[168,100,0],[196,20,43]];
+/* rep = {title, sub, sections:[{h, lv, lines:[str|{k,v}|{img}]}]} */
+async function buildPdf(rep){
+ const d=new MiniPdf();
+ for(const sct of rep.sections)for(const ln of sct?.lines||[])if(ln&&ln.img&&typeof ln.img==='string')ln.img=await prepImg(ln.img);
+ const W=210,M=16,CW=W-2*M,BOT=280;let y=0;
+ const lh=fs=>fs*0.3528*1.45;
+ const head=()=>{d.setFillColor(11,122,117);d.rect(0,0,W,28,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(18);d.text(pdfTxt(rep.title),M,13);d.setFont('helvetica','normal');d.setFontSize(10);d.text(pdfTxt('Lab Kimia Saku · '+new Date().toLocaleString('id-ID')+(rep.sub?' · '+rep.sub:'')),M,21);d.setTextColor(20);y=38};
+ const need=h=>{if(y+h>BOT){d.addPage();y=18}};
+ head();
+ rep.sections=rep.sections.filter(Boolean);
+ for(const s of rep.sections){
+  need(16);const top=y;
+  d.setFont('helvetica','bold');d.setFontSize(13);d.setTextColor(...(LV[s.lv??0]));
+  const hl=d.splitTextToSize(pdfTxt(s.h),CW-4);d.text(hl,M+4,y+4);y+=hl.length*lh(13)+1;d.setTextColor(25);
+  for(const ln of s.lines||[]){
+   if(ln==null||ln==='')continue;
+   if(ln.img){const iw=50,ih=ln.img&&ln.img.pw?50*ln.img.ph/ln.img.pw:50;need(ih+3);if(ln.img&&ln.img.bin)d.addImage(ln.img,'JPEG',M+4+(ln.i||0)*(iw+4),y,iw,ih);if(ln.last)y+=ih+3;continue}
+   if(typeof ln==='object'&&'k'in ln){d.setFontSize(10.5);const vl=d.splitTextToSize(pdfTxt(ln.v),CW-58);need(vl.length*lh(10.5));d.setFont('helvetica','bold');d.text(pdfTxt(ln.k),M+4,y+3.5);d.setFont('helvetica','normal');d.text(vl,M+56,y+3.5);y+=vl.length*lh(10.5);continue}
+   const mono=/^\s*-\s|^Batch|^Bahan:/.test(ln)&&s.mono;d.setFont(mono?'courier':'helvetica','normal');d.setFontSize(mono?9.5:10.5);
+   const tl=d.splitTextToSize(pdfTxt(ln),CW-6);for(const t of tl){need(lh(10.5));d.text(t,M+4,y+3.5);y+=lh(mono?9.5:10.5)}
+   y+=1}
+  d.setFillColor(...(LV[s.lv??0]));if(y>top)d.rect(M,top,1.3,Math.max(6,y-top),'F');
+  y+=6}
+ const n=d.getNumberOfPages();
+ for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(110);
+  d.text(d.splitTextToSize(pdfTxt('Dibuat dengan Lab Kimia Saku. Hasil berupa perkiraan dari aturan dan rumus kimia umum, bukan pengganti uji laboratorium atau lembar keselamatan (MSDS). Selalu baca label, pakai pelindung, dan uji dalam jumlah kecil.'),CW-20),M,288);d.text(i+'/'+n,W-M,288,{align:'right'})}
+ return d.output('blob')}
+async function getDownloads(){try{if(!window.claude||typeof window.claude.use!=='function')return null;return await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),5000))])}catch(e){return null}}
+async function exportPdf(btn,rep,fname){
+ const t=btn.textContent;btn.disabled=true;btn.textContent='Membuat PDF…';
+ const done=m=>{btn.textContent=m;setTimeout(()=>{btn.textContent=t;btn.disabled=false},2200)};
+ try{
+  const blob=await buildPdf(rep);fname=fname.replace(/[^\w\- .]+/g,'').replace(/\s+/g,' ').trim().slice(0,80)+'.pdf';
+  const dl=await getDownloads();
+  if(dl){try{await dl.save({filename:fname,data:blob});done('PDF tersimpan ✓')}catch(e){done(e&&e.code==='declined'?'Dibatalkan':e&&e.code==='host_unavailable'?'Buka di browser untuk menyimpan':'Gagal menyimpan')}return}
+  const file=new File([blob],fname,{type:'application/pdf'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  done('PDF diunduh ✓');
+  if(navigator.canShare&&navigator.canShare({files:[file]}))shareOffer(file);
+ }catch(e){done('Gagal: '+(e.message||'error').slice(0,40))}}
+function shareOffer(file){const b=$('#shareBar');b.hidden=false;b.querySelector('span').textContent=file.name;b.querySelector('button.s').onclick=async()=>{try{await navigator.share({files:[file],title:file.name})}catch(e){}b.hidden=true};b.querySelector('button.x').onclick=()=>b.hidden=true}
+
+const EXPLAIN={
+ asam:'Asam melepas ion H+ ke dalam air. Makin kecil pH, makin kuat sifat asamnya.',
+ ph:'pH adalah ukuran keasaman dari 0 sampai 14. Angka 7 netral, di bawah 7 asam, di atas 7 basa. Kulit sehat ber-pH sekitar 4,5-5,5, sehingga sabun untuk kulit sensitif sebaiknya ber-pH 5,5-7.',
+ pembatas:'Pereaksi pembatas adalah bahan yang habis lebih dulu. Bahan inilah yang menentukan berapa banyak hasil yang bisa terbentuk; bahan lain akan bersisa.',
+ setara:'Persamaan disebut setara bila jumlah setiap jenis atom di kiri sama dengan di kanan. Angka di depan rumus (koefisien) menunjukkan perbandingan jumlah mol yang bereaksi.',
+ sabun:'Saponifikasi: basa kuat (NaOH/KOH) memecah trigliserida dalam minyak menjadi sabun (garam asam lemak) dan gliserin. Angka SAP menunjukkan gram basa yang dibutuhkan per gram minyak. Superfat menyisakan sedikit minyak agar sabun tidak terlalu keras di kulit dan tidak ada sisa soda api.',
+ encer:'Pengenceran tidak mengubah jumlah zat terlarut, hanya volumenya. Karena itu C1 x V1 = C2 x V2.'};
+
+function repCampur(){
+ const items=mix.map(m=>byId[m.id]),res=analyse(),lv=res.reduce((m,x)=>Math.max(m,x.r.l),0),ph=mixPh(),V=mix.reduce((s,m)=>s+volOf(m),0);
+ const S=[{h:'Ringkasan',lv,lines:[{k:'Status',v:['Aman / reaksi ringan','Hati-hati','BAHAYA - jangan dicampur'][lv]},{k:'Volume',v:'±'+fmt(V,0)+' ml'+(V>CAP?' (melebihi gelas 1000 ml)':'')},ph!==null?{k:'Perkiraan pH',v:fmt(ph,1)}:null]},
+  {h:'Isi gelas',mono:1,lines:mix.map(m=>{const x=byId[m.id];return`- ${x.n}: ${fmt(m.q,2)} ${m.u}${x.f?'  ('+pretty(x.f)+')':''}`})}];
+ if(!res.length&&items.length>=2)S.push({h:'Reaksi',lines:['Tidak ada reaksi berarti yang tercatat di database. Ini bukan jaminan aman, jadi tetap uji dalam jumlah kecil.']});
+ for(const x of res)S.push({h:x.r.h,lv:x.r.l,lines:[{k:'Bahan',v:x.a.n+' + '+x.b.n},x.r.eq!=='—'?{k:'Persamaan',v:x.r.eq}:null,{k:'Penjelasan',v:x.r.d},{k:'Saran',v:x.r.s}]});
+ if(ph!==null)S.push({h:'Tentang pH',lines:[EXPLAIN.ph,'Perkiraan ini menganggap larutan encer dan ideal serta gas yang terbentuk tetap larut. Ukur dengan kertas pH atau pH meter untuk hasil nyata.']});
+ S.push({h:'Data tiap bahan',lines:items.flatMap(x=>[{k:x.n,v:x.u+' Risiko: '+x.r}])});
+ const saf=[];if(items.some(x=>has(x,'basakuat')))saf.push('Pakai kacamata, sarung tangan karet dan lengan panjang. Tuang basa ke air, bukan sebaliknya.');if(items.some(x=>has(x,'semen')))saf.push('Semen basah sangat basa (pH 12-13): pakai sarung tangan, kacamata, dan sepatu bot. Bila kena mata, bilas air mengalir 15 menit.');if(items.some(x=>has(x,'bakar')))saf.push('Ada bahan mudah terbakar: jauhkan dari api dan rokok.');if(items.some(x=>has(x,'racun')))saf.push('Ada bahan beracun: jangan dipakai di produk kulit atau makanan, jauhkan dari anak-anak.');
+ if(saf.length)S.push({h:'Keselamatan',lv:1,lines:saf});
+ return{title:'Laporan campuran',sub:$('#mixName').value.trim(),sections:S}}
+function repHitung(c){
+ if(c==='reaksi'){if(!eqState)return null;const{L,Rr,co,mw}=eqState,sp=[...L,...Rr];
+  const S=[{h:'Persamaan setara',lines:[$('#eqOut').textContent,EXPLAIN.setara]},{h:'Massa molar dan koefisien',mono:1,lines:sp.map((f,i)=>`- ${pretty(f)}: koefisien ${co[i]}, ${fmt(mw[i],2)} g/mol`)}];
+  const g=L.map(f=>+eqG[f]||0);
+  if(g.every(v=>v>0)){const ext=L.map((f,i)=>g[i]/mw[i]/co[i]),xi=Math.min(...ext),lim=ext.indexOf(xi);
+   S.push({h:'Massa pereaksi',mono:1,lines:L.map((f,i)=>`- ${pretty(f)}: ${fmt(g[i],2)} g = ${fmt(g[i]/mw[i],4)} mol`)});
+   S.push({h:'Pereaksi pembatas: '+pretty(L[lim]),lines:[EXPLAIN.pembatas]});
+   S.push({h:'Hasil teoritis',mono:1,lines:Rr.map((f,i)=>`- ${pretty(f)}: ${fmt(xi*co[L.length+i]*mw[L.length+i],2)} g`).concat(L.map((f,i)=>[f,g[i]-xi*co[i]*mw[i]]).filter(x=>x[1]>1e-6).map(([f,v])=>`- Sisa ${pretty(f)}: ${fmt(v,2)} g`))})}
+  return{title:'Perhitungan reaksi',sections:S}}
+ if(c==='ph'){const V=+$('#phV').value||0;return{title:'Perkiraan pH campuran',sections:[
+  {h:'Bahan',mono:1,lines:prows.map(r=>`- ${byId[r.id]?.n}: ${fmt(r.q,2)} ${r.u}, kadar ${fmt(r.k)}%`).concat(['Volume akhir: '+fmt(V,0)+' ml'])},
+  {h:'Hasil: pH '+$('#phOut').textContent,lines:[$('#phNote').textContent]},
+  $('#phAdjOut').textContent?{h:'Takaran untuk pH target '+$('#phT').value,lines:[$('#phAdjOut').textContent]}:null,
+  {h:'Penjelasan',lines:[EXPLAIN.ph,'Hitungan memakai konstanta keasaman (Ka) setiap bahan dan keseimbangan muatan. Di larutan pekat atau sabun, pH nyata bisa berbeda 0,5 atau lebih.']}].filter(Boolean)}}
+ if(c==='sabun')return{title:'Takaran sabun',sections:[{h:'Formula',mono:1,lines:lastSabun.split('\n')},{h:'Penjelasan',lines:[EXPLAIN.sabun]},{h:'Langkah aman',lv:1,lines:['1. Pakai kacamata, sarung tangan karet, masker, dan lengan panjang.','2. Timbang air di wadah stainless atau PP, lalu tuang alkali sedikit demi sedikit ke air (bukan sebaliknya). Larutan akan panas.','3. Tunggu larutan agak dingin (sekitar 40-50 °C), lalu tuang ke minyak yang sudah dihangatkan.','4. Aduk sampai mengental (trace), cetak, lalu diamkan 4-6 minggu (sabun padat) sebelum dipakai.','5. Jangan pakai wadah aluminium. Bila kena kulit, bilas air mengalir 15 menit.']}]};
+ if(c==='formula')return{title:'Formula persen',sub:PRESETS[+$('#preset').value].n,sections:[{h:'Formula',mono:1,lines:formulaText().split('\n')},{h:'Total: '+$('#fTot').textContent,lines:[$('#fNote').textContent]},{h:'Catatan',lines:['Contoh formula hanyalah titik awal. Ukur pH hasil akhir (target 5,5-7 untuk kulit) dan uji di kulit lengan 24 jam sebelum dipakai atau dijual.']}]};
+ if(c==='encer'){if(!lastE)return null;return{title:'Pengenceran',sections:[{h:'Hasil',mono:1,lines:lastE.split('\n')},{h:'Penjelasan',lines:[EXPLAIN.encer,'Untuk asam atau basa kuat, selalu tuang bahan pekat ke air sedikit demi sedikit.']}]}}
+ return null}
+function repUji(u){const s=score(u),sk=SKIN[u.kulit]||SKIN.belum,per=u.biaya&&u.qty?u.biaya/u.qty:null;
+ const S=[{h:'Ringkasan',lines:[{k:'Proyek',v:u.proyek},{k:'Versi',v:u.versi},{k:'Tanggal',v:u.tgl},{k:'Skor',v:s===null?'-':s+' / 100'},u.ph!=null?{k:'pH terukur',v:fmt(u.ph,1)}:null,{k:'Reaksi kulit',v:sk[0]},u.biaya!=null?{k:'Biaya batch',v:'Rp'+fmt(u.biaya,0)}:null,per?{k:'Biaya per unit',v:'Rp'+fmt(per,0)}:null]},
+  {h:'Penilaian (1-5)',lines:RATES.map(([k,n])=>u.nilai?.[k]?{k:n,v:'*'.repeat(u.nilai[k])+' ('+u.nilai[k]+')'}:null).filter(Boolean).concat(['Skor = rata-rata nilai x 20, dikurangi bila ada reaksi kulit (gatal ringan -10, kemerahan -25, iritasi -40).'])}];
+ if(u.formula)S.push({h:'Formula',mono:1,lines:u.formula.split('\n')});
+ if(u.catatan)S.push({h:'Catatan',lines:u.catatan.split('\n')});
+ if(u.ph!=null)S.push({h:'Tentang pH',lines:[EXPLAIN.ph]});
+ if(u.foto?.length)S.push({h:'Foto',lines:u.foto.map((img,i,a)=>({img,i,last:i===a.length-1}))});
+ return{title:u.judul,sub:u.proyek+' '+u.versi,sections:S}}
+function repCmp(){const sel=U.filter(x=>cmpSel.has(x.id));if(sel.length<2)return null;
+ return{title:'Perbandingan uji coba',sub:sel.map(u=>u.versi).join(' vs '),sections:sel.map(u=>({h:u.versi+' · '+u.judul+' (skor '+(score(u)??'-')+')',lines:[u.ph!=null?{k:'pH',v:fmt(u.ph,1)}:null,...RATES.map(([k,n])=>u.nilai?.[k]?{k:n,v:String(u.nilai[k])}:null),{k:'Reaksi kulit',v:(SKIN[u.kulit]||SKIN.belum)[0]},u.biaya&&u.qty?{k:'Biaya/unit',v:'Rp'+fmt(u.biaya/u.qty,0)}:null,u.catatan?{k:'Catatan',v:u.catatan}:null].filter(Boolean)})).concat([{h:'Kesimpulan',lines:[(()=>{const b=sel.reduce((a,u)=>(score(u)??-1)>(score(a)??-1)?u:a);return'Skor tertinggi: '+b.versi+' ('+b.judul+'), skor '+(score(b)??'-')+'.'})()]}])}}
+
+$('#btnPdfMix').addEventListener('click',e=>{if(!mix.length){msg('Gelas masih kosong.');return}exportPdf(e.currentTarget,repCampur(),'Laporan campuran '+today())});
+$$('[data-pdf]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.pdf,r=repHitung(c);if(!r){b.textContent='Belum ada hasil';setTimeout(()=>b.textContent='Unduh PDF',1500);return}exportPdf(b,r,r.title+' '+today())}));
+$('#entries').addEventListener('click',e=>{const b=e.target.closest('button[data-a=pdf]');if(!b)return;const u=U.find(x=>x.id===b.closest('.entry').dataset.id);if(u)exportPdf(b,repUji(u),u.proyek+' '+u.versi+' '+u.judul)});
+$('#cmp').addEventListener('click',e=>{const b=e.target.closest('#cmpPdf');if(!b)return;const r=repCmp();if(r)exportPdf(b,r,'Perbandingan '+today())});
+
+/* ================= Tab ================= */
+function show(v){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));try{localStorage.setItem('labkimia.tab',v)}catch(e){}}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.v);window.scrollTo(0,0)}});
+
+drawShelf();drawMix();
+$('#eqIn').value=EQS[0][1];calcEq();calcMM();
+drawP();drawOils();loadPreset(0);calcE();drawB();drawLab();
+let t0=load('labkimia.tab','campur');if(typeof t0!=='string')t0='campur';
+try{t0=localStorage.getItem('labkimia.tab')||'campur'}catch(e){}
+if(t0==='takaran')t0='hitung';if(t0==='resep')t0='lab';
+if(['campur','hitung','bahan','lab'].includes(t0))show(t0);
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
